@@ -2,7 +2,7 @@
   "item.voidbound.hollow_mask": "Hollow Mask",
   "key.voidbound.toggle_form": "Toggle Knight Form",
   "category.voidbound": "Hollow Knight: Voidbound",
-  "message.voidbound.need_mask": "You need the Hollow Mask in your inventory.",
+  "message.voidbound.hold_mask": "Hold the Hollow Mask in either hand first.",
   "message.voidbound.form_enabled": "Knight Form toggle: ON (visual transformation is not implemented yet).",
   "message.voidbound.form_disabled": "Knight Form toggle: OFF."
 }
