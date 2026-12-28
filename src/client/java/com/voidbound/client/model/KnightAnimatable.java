@@ -6,13 +6,13 @@ import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class KnightAnimatable implements GeoAnimatable {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.voidbound.knight.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.voidbound.knight.walk");
+    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("animation.voidbound.knight.run");
     private static final RawAnimation JUMP = RawAnimation.begin().thenPlay("animation.voidbound.knight.jump");
     private static final RawAnimation FALL = RawAnimation.begin().thenLoop("animation.voidbound.knight.fall");
     private static final RawAnimation LAND = RawAnimation.begin().thenPlay("animation.voidbound.knight.land");
@@ -29,6 +29,7 @@ public final class KnightAnimatable implements GeoAnimatable {
 
         this.lastUpdatedTick = player.tickCount;
         boolean onGround = player.onGround();
+        boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
 
         if (this.wasOnGround && !onGround) {
             this.currentAnimation = JUMP;
@@ -38,16 +39,17 @@ public final class KnightAnimatable implements GeoAnimatable {
             this.transitionTick = player.tickCount;
         } else if (this.currentAnimation == LAND) {
             if (player.tickCount - this.transitionTick >= 6) {
-                this.currentAnimation = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
-                        ? WALK : IDLE;
+                this.currentAnimation = moving
+                        ? (player.isSprinting() ? RUN : WALK) : IDLE;
             }
         } else if (!onGround) {
             if (this.currentAnimation != JUMP || player.tickCount - this.transitionTick >= 7) {
                 this.currentAnimation = FALL;
             }
+        } else if (moving) {
+            this.currentAnimation = player.isSprinting() ? RUN : WALK;
         } else {
-            this.currentAnimation = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
-                    ? WALK : IDLE;
+            this.currentAnimation = IDLE;
         }
 
         this.wasOnGround = onGround;
