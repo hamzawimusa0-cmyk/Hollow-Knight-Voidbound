@@ -1,6 +1,7 @@
 package com.voidbound.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.voidbound.client.VoidboundClient;
 import com.voidbound.client.model.KnightAnimatable;
 import com.voidbound.client.model.KnightGeoModel;
@@ -8,9 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.level.Level;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 import software.bernie.geckolib.renderer.layer.vanilla.GeoObjectVanillaRenderLayer;
 
@@ -23,7 +24,7 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
         GeoObjectRenderer<KnightAnimatable>> {
 
     private static final GeoObjectRenderer<KnightAnimatable> RENDERER =
-            new GeoObjectRenderer<>(new KnightGeoModel());
+            new KnightObjectRenderer();
 
     public KnightRenderLayer(PlayerRenderer parent) {
         super(parent, new Function<Level, KnightAnimatable>() {
@@ -51,7 +52,7 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
             float headPitch) {
         animatable.updateFrom(player);
         poseStack.pushPose();
-        poseStack.scale(0.72f, 0.72f, 0.72f);
+        poseStack.scale(0.92f, 0.92f, 0.92f);
         renderer.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
         poseStack.popPose();
     }
@@ -64,5 +65,34 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
     @Override
     protected boolean shouldRender(AbstractClientPlayer player) {
         return player == Minecraft.getInstance().player && VoidboundClient.isKnightModeActive();
+    }
+
+    /**
+     * GeoObjectRenderer is designed for free-standing objects and adds a half-block
+     * centering translation. This model is attached to a player whose origin is
+     * already at the feet, so cancel that object-only offset to keep the Knight
+     * centered on the player's position and grounded at the same Y origin.
+     */
+    private static final class KnightObjectRenderer extends GeoObjectRenderer<KnightAnimatable> {
+        private KnightObjectRenderer() {
+            super(new KnightGeoModel());
+        }
+
+        @Override
+        public void preRender(
+                PoseStack poseStack,
+                KnightAnimatable animatable,
+                BakedGeoModel model,
+                MultiBufferSource bufferSource,
+                VertexConsumer buffer,
+                boolean isReRender,
+                float partialTick,
+                int packedLight,
+                int packedOverlay,
+                int colour) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer,
+                    isReRender, partialTick, packedLight, packedOverlay, colour);
+            poseStack.translate(-0.5f, -0.51f, -0.5f);
+        }
     }
 }
