@@ -1,7 +1,6 @@
 package com.voidbound.client.mixin;
 
-import com.voidbound.client.VoidboundClient;
-import net.minecraft.client.Minecraft;
+import com.voidbound.client.KnightClientState;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,8 +25,9 @@ public abstract class PlayerModelMixin {
             float netHeadYaw,
             float headPitch,
             CallbackInfo ci) {
-        if (player == Minecraft.getInstance().player && !player.isSpectator())
+        if (!player.isSpectator()) {
             voidbound$self().setAllVisible(true);
+        }
     }
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
@@ -39,9 +39,7 @@ public abstract class PlayerModelMixin {
             float netHeadYaw,
             float headPitch,
             CallbackInfo ci) {
-        if (player == Minecraft.getInstance().player
-                && !player.isSpectator()
-                && VoidboundClient.isKnightModeActive()) {
+        if (!player.isSpectator() && KnightClientState.isActive(player.getUUID())) {
             voidbound$self().setAllVisible(false);
         }
     }
