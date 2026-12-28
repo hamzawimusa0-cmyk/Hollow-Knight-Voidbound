@@ -39,11 +39,20 @@ public final class VoidboundClient implements ClientModInitializer {
                 return;
             }
 
-            while (TOGGLE_FORM.consumeClick()) {
-                boolean holdingMask =
-                        client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
-                        || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
+            boolean holdingMask =
+                    client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
+                    || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
 
+            // The Knight form is bound to the mask: removing it ends the form immediately.
+            if (knightModeActive && !holdingMask) {
+                knightModeActive = false;
+                client.player.displayClientMessage(
+                        Component.translatable("message.voidbound.form_disabled"),
+                        true
+                );
+            }
+
+            while (TOGGLE_FORM.consumeClick()) {
                 if (!holdingMask) {
                     client.player.displayClientMessage(
                             Component.translatable("message.voidbound.hold_mask"),
