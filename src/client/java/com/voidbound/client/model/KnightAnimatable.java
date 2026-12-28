@@ -1,0 +1,68 @@
+package com.voidbound.client.model;
+
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.Entity;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+public final class KnightAnimatable implements GeoAnimatable {
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.voidbound.knight.idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.voidbound.knight.walk");
+    private static final RawAnimation JUMP = RawAnimation.begin().thenPlay("animation.voidbound.knight.jump");
+    private static final RawAnimation FALL = RawAnimation.begin().thenLoop("animation.voidbound.knight.fall");
+    private static final RawAnimation LAND = RawAnimation.begin().thenPlay("animation.voidbound.knight.land");
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private RawAnimation currentAnimation = IDLE;
+    private int lastUpdatedTick = Integer.MIN_VALUE;
+    private int transitionTick;
+    private boolean wasOnGround = true;
+
+    public void updateFrom(AbstractClientPlayer player) {
+        if (this.lastUpdatedTick == player.tickCount)
+            return;
+
+        this.lastUpdatedTick = player.tickCount;
+        boolean onGround = player.onGround();
+
+        if (this.wasOnGround && !onGround) {
+            this.currentAnimation = JUMP;
+            this.transitionTick = player.tickCount;
+        } else if (!this.wasOnGround && onGround) {
+            this.currentAnimation = LAND;
+            this.transitionTick = player.tickCount;
+        } else if (!onGround && player.tickCount - this.transitionTick >= 7) {
+            this.currentAnimation = FALL;
+        } else if (this.currentAnimation == JUMP && player.tickCount - this.transitionTick >= 7) {
+            this.currentAnimation = FALL;
+        } else if (this.currentAnimation == LAND && player.tickCount - this.transitionTick >= 6) {
+            this.currentAnimation = IDLE;
+        } else if (onGround) {
+            this.currentAnimation = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+                    ? WALK : IDLE;
+        }
+
+        this.wasOnGround = onGround;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "movement", 4,
+                state -> state.setAndContinue(this.currentAnimation)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    @Override
+    public double getTick(Object object) {
+        return object instanceof Entity entity ? entity.tickCount : Math.max(0, this.lastUpdatedTick);
+    }
+}

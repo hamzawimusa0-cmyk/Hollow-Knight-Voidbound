@@ -3,10 +3,13 @@ package com.voidbound.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.voidbound.Voidbound;
 import com.voidbound.VoidboundItems;
+import com.voidbound.client.renderer.KnightRenderLayer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -24,6 +27,12 @@ public final class VoidboundClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof PlayerRenderer playerRenderer) {
+                registrationHelper.register(new KnightRenderLayer(playerRenderer));
+            }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 knightModeActive = false;
@@ -55,7 +64,7 @@ public final class VoidboundClient implements ClientModInitializer {
             }
         });
 
-        Voidbound.LOGGER.info("Voidbound held-mask R-key form toggle prototype is initialized.");
+        Voidbound.LOGGER.info("Voidbound player-attached Knight renderer initialized.");
     }
 
     public static boolean isKnightModeActive() {
