@@ -10,6 +10,7 @@ public final class Voidbound implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        VoidboundItems.register();
         LOGGER.info("Hollow Knight: Voidbound is initializing.");
     }
 }
