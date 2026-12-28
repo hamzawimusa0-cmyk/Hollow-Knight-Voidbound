@@ -1,11 +1,64 @@
 package com.voidbound.client;
 
-import net.fabricmc.api.ClientModInitializer;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.voidbound.Voidbound;
+import com.voidbound.VoidboundItems;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 public final class VoidboundClient implements ClientModInitializer {
+    private static final KeyMapping TOGGLE_FORM = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping(
+                    "key.voidbound.toggle_form",
+                    InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_R,
+                    "category.voidbound"
+            )
+    );
+
+    private static boolean knightModeActive;
+
     @Override
     public void onInitializeClient() {
-        Voidbound.LOGGER.info("Voidbound client systems are initializing.");
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null) {
+                knightModeActive = false;
+                return;
+            }
+
+            while (TOGGLE_FORM.consumeClick()) {
+                boolean hasMask = client.player.getInventory()
+                        .contains(new ItemStack(VoidboundItems.HOLLOW_MASK));
+
+                if (!hasMask) {
+                    client.player.displayClientMessage(
+                            Component.translatable("message.voidbound.need_mask"),
+                            true
+                    );
+                    continue;
+                }
+
+                knightModeActive = !knightModeActive;
+                client.player.displayClientMessage(
+                        Component.translatable(
+                                knightModeActive
+                                        ? "message.voidbound.form_enabled"
+                                        : "message.voidbound.form_disabled"
+                        ),
+                        true
+                );
+            }
+        });
+
+        Voidbound.LOGGER.info("Voidbound R-key form toggle prototype is initialized.");
+    }
+
+    public static boolean isKnightModeActive() {
+        return knightModeActive;
     }
 }
