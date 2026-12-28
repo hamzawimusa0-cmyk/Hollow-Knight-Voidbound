@@ -346,8 +346,8 @@
           ]
         },
         {
-          "name": "cloak",
-          "parent": "body",
+          "name": "cloak_upper",
+          "parent": "root",
           "pivot": [
             0,
             10,
@@ -369,7 +369,18 @@
                 0,
                 56
               ]
-            },
+            }
+          ]
+        },
+        {
+          "name": "cloak_lower",
+          "parent": "root",
+          "pivot": [
+            0,
+            6,
+            1.5
+          ],
+          "cubes": [
             {
               "origin": [
                 -3,
