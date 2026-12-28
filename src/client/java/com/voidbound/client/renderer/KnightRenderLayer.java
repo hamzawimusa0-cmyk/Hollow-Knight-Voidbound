@@ -2,10 +2,9 @@ package com.voidbound.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.voidbound.client.VoidboundClient;
+import com.voidbound.client.KnightClientState;
 import com.voidbound.client.model.KnightAnimatable;
 import com.voidbound.client.model.KnightGeoModel;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -64,15 +63,9 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
 
     @Override
     protected boolean shouldRender(AbstractClientPlayer player) {
-        return player == Minecraft.getInstance().player && VoidboundClient.isKnightModeActive();
+        return KnightClientState.isActive(player.getUUID());
     }
 
-    /**
-     * GeoObjectRenderer is designed for free-standing objects and adds a half-block
-     * centering translation. This model is attached to a player whose origin is
-     * already at the feet, so cancel that object-only offset to keep the Knight
-     * centered on the player's position and grounded at the same Y origin.
-     */
     private static final class KnightObjectRenderer extends GeoObjectRenderer<KnightAnimatable> {
         private KnightObjectRenderer() {
             super(new KnightGeoModel());
