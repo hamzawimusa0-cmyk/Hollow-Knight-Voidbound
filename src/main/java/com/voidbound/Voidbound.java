@@ -1,5 +1,6 @@
 package com.voidbound;
 
+import com.voidbound.network.KnightNetworking;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,7 @@ public final class Voidbound implements ModInitializer {
     @Override
     public void onInitialize() {
         VoidboundItems.register();
+        KnightNetworking.register();
         LOGGER.info("Hollow Knight: Voidbound is initializing.");
     }
 }
