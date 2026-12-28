@@ -3,7 +3,8 @@
   "package": "com.voidbound.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "HumanoidArmorLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
