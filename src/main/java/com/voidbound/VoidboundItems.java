@@ -1,13 +1,11 @@
 package com.voidbound;
 
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.core.Registry;
+import net.minecraft.world.item.Item;
 
 public final class VoidboundItems {
     public static final Item HOLLOW_MASK = Registry.register(
