@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 public final class VoidboundClient implements ClientModInitializer {
@@ -32,12 +31,13 @@ public final class VoidboundClient implements ClientModInitializer {
             }
 
             while (TOGGLE_FORM.consumeClick()) {
-                boolean hasMask = client.player.getInventory()
-                        .contains(new ItemStack(VoidboundItems.HOLLOW_MASK));
+                boolean holdingMask =
+                        client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
+                        || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
 
-                if (!hasMask) {
+                if (!holdingMask) {
                     client.player.displayClientMessage(
-                            Component.translatable("message.voidbound.need_mask"),
+                            Component.translatable("message.voidbound.hold_mask"),
                             true
                     );
                     continue;
@@ -55,7 +55,7 @@ public final class VoidboundClient implements ClientModInitializer {
             }
         });
 
-        Voidbound.LOGGER.info("Voidbound R-key form toggle prototype is initialized.");
+        Voidbound.LOGGER.info("Voidbound held-mask R-key form toggle prototype is initialized.");
     }
 
     public static boolean isKnightModeActive() {
