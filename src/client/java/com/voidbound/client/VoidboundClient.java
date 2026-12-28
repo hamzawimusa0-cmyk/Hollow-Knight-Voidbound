@@ -4,14 +4,20 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.voidbound.Voidbound;
 import com.voidbound.VoidboundItems;
 import com.voidbound.client.renderer.KnightRenderLayer;
+import com.voidbound.network.KnightFormRequestPayload;
+import com.voidbound.network.KnightFormStatePayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.UUID;
 
 public final class VoidboundClient implements ClientModInitializer {
     private static final KeyMapping TOGGLE_FORM = KeyBindingHelper.registerKeyBinding(
@@ -23,10 +29,30 @@ public final class VoidboundClient implements ClientModInitializer {
             )
     );
 
-    private static boolean knightModeActive;
-
     @Override
     public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(KnightFormStatePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    try {
+                        UUID playerId = UUID.fromString(payload.playerId());
+                        KnightClientState.setActive(playerId, payload.active());
+
+                        if (context.client().player != null
+                                && context.client().player.getUUID().equals(playerId)) {
+                            context.client().player.displayClientMessage(
+                                    Component.translatable(payload.active()
+                                            ? "message.voidbound.form_enabled"
+                                            : "message.voidbound.form_disabled"),
+                                    true
+                            );
+                        }
+                    } catch (IllegalArgumentException exception) {
+                        Voidbound.LOGGER.warn("Received an invalid player UUID for Knight form state.");
+                    }
+                }));
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> KnightClientState.clear());
+
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
             if (entityRenderer instanceof PlayerRenderer playerRenderer) {
                 registrationHelper.register(new KnightRenderLayer(playerRenderer));
@@ -35,24 +61,17 @@ public final class VoidboundClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
-                knightModeActive = false;
+                while (TOGGLE_FORM.consumeClick()) {
+                    // Discard key presses while no world is active.
+                }
                 return;
             }
 
-            boolean holdingMask =
-                    client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
-                    || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
-
-            // The Knight form is bound to the mask: removing it ends the form immediately.
-            if (knightModeActive && !holdingMask) {
-                knightModeActive = false;
-                client.player.displayClientMessage(
-                        Component.translatable("message.voidbound.form_disabled"),
-                        true
-                );
-            }
-
             while (TOGGLE_FORM.consumeClick()) {
+                boolean holdingMask =
+                        client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
+                        || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
+
                 if (!holdingMask) {
                     client.player.displayClientMessage(
                             Component.translatable("message.voidbound.hold_mask"),
@@ -61,22 +80,11 @@ public final class VoidboundClient implements ClientModInitializer {
                     continue;
                 }
 
-                knightModeActive = !knightModeActive;
-                client.player.displayClientMessage(
-                        Component.translatable(
-                                knightModeActive
-                                        ? "message.voidbound.form_enabled"
-                                        : "message.voidbound.form_disabled"
-                        ),
-                        true
-                );
+                boolean requestedState = !KnightClientState.isActive(client.player.getUUID());
+                ClientPlayNetworking.send(new KnightFormRequestPayload(requestedState));
             }
         });
 
-        Voidbound.LOGGER.info("Voidbound player-attached Knight renderer initialized.");
-    }
-
-    public static boolean isKnightModeActive() {
-        return knightModeActive;
+        Voidbound.LOGGER.info("Voidbound synchronized Knight renderer initialized.");
     }
 }
