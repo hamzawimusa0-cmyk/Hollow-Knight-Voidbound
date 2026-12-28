@@ -36,13 +36,16 @@ public final class KnightAnimatable implements GeoAnimatable {
         } else if (!this.wasOnGround && onGround) {
             this.currentAnimation = LAND;
             this.transitionTick = player.tickCount;
-        } else if (!onGround && player.tickCount - this.transitionTick >= 7) {
-            this.currentAnimation = FALL;
-        } else if (this.currentAnimation == JUMP && player.tickCount - this.transitionTick >= 7) {
-            this.currentAnimation = FALL;
-        } else if (this.currentAnimation == LAND && player.tickCount - this.transitionTick >= 6) {
-            this.currentAnimation = IDLE;
-        } else if (onGround) {
+        } else if (this.currentAnimation == LAND) {
+            if (player.tickCount - this.transitionTick >= 6) {
+                this.currentAnimation = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+                        ? WALK : IDLE;
+            }
+        } else if (!onGround) {
+            if (this.currentAnimation != JUMP || player.tickCount - this.transitionTick >= 7) {
+                this.currentAnimation = FALL;
+            }
+        } else {
             this.currentAnimation = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025
                     ? WALK : IDLE;
         }
