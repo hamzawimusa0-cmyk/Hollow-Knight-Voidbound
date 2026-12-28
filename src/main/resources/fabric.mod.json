@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "voidbound",
+  "version": "${version}",
+  "name": "Hollow Knight: Voidbound",
+  "description": "A Hollow Knight-inspired adventure and transformation mod for Minecraft.",
+  "authors": ["Hamza Musa"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.voidbound.Voidbound"
+    ],
+    "client": [
+      "com.voidbound.client.VoidboundClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
