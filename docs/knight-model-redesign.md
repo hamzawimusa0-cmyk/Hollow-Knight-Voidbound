@@ -132,3 +132,26 @@ This is an initial geometry iteration, not a final or game-verified model.
 - Artifact `voidbound-fabric-1.21.1` was created (57,576 bytes; expires 2027-01-12).
 - This confirms the 12-bone model and six animation definitions compile/package. It does not establish visual quality, cloak seam continuity, in-game pivot behavior, or collision alignment.
 - Next visual gate remains an actual rendered preview using the committed geometry and texture, checked from front/side/rear and in representative animation poses.
+
+## Source audit — 2026-12-29 (current 12-bone revision)
+
+This pass re-read the exact geometry, animation, model-loader, and texture files at the current work-branch head. It corrects several measurements in earlier historical notes; those earlier notes describe older iterations and must not be treated as measurements of the current file.
+
+### Current geometry facts
+
+- The head's main cuboid is 7.6 × 5.8 × 5.4 model units, with two additional thin overlay cuboids. It is not the 8 × 7.5 × 5.5 measurement quoted in the earlier review.
+- Each horn still consists of three tapered cuboids. Their taper narrows toward the tip, but the silhouette is still stepped rather than a truly continuous curve.
+- The cloak currently has three articulated bones: `cloak_upper`, `cloak_mid`, and `cloak_lower`. Each segment contains a central panel and two side panels. The earlier two-section description is historical.
+- The 12 current bones are: `root`, `body`, `head`, `left_horn`, `right_horn`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `cloak_upper`, `cloak_mid`, and `cloak_lower`.
+- The declared texture is 128 × 128. Its current Git blob is `bc93163c9624f7f5039d35fbb25493ac0a206d08`; no texture edits were made in this audit.
+
+### Animation and loader audit
+
+- The animation file defines six states: idle, walk, run, jump, fall, and land.
+- Every animated bone name inspected corresponds to a bone in the current geometry. The three cloak segments have separate tracks, including in locomotion states.
+- The loader points to the matching `geo/knight.geo.json`, `textures/entity/knight.png`, and `animations/knight.animation.json` resources.
+- The cloak hierarchy is nested upper → mid → lower. This gives progressive articulation, but it also means lower segments inherit parent rotations; the combined motion must still be checked in a rendered pose for excessive bending or panel separation.
+
+### Remaining visual gate
+
+This is a source-level audit, not a rendered preview. It does not verify UV face orientation, texture seams, the mask's actual silhouette from side/rear, cloak panel gaps, or foot-to-ground alignment. The next valid step is still a preview rendered from these exact project files, followed by a visual decision. No geometry, texture, renderer transform, hitbox, or gameplay code was changed in this audit.
