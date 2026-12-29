@@ -5,6 +5,7 @@ import com.voidbound.KnightFormState;
 import com.voidbound.Voidbound;
 import com.voidbound.VoidboundItems;
 import com.voidbound.client.renderer.KnightRenderLayer;
+import com.voidbound.client.mixin.KeyMappingAccessor;
 import com.voidbound.network.KnightFormRequestPayload;
 import com.voidbound.network.KnightFormStatePayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -52,7 +53,7 @@ public final class VoidboundClient implements ClientModInitializer {
         Minecraft minecraft = Minecraft.getInstance();
         originalHotbarKeys = new InputConstants.Key[4];
         for (int i = 0; i < originalHotbarKeys.length; i++) {
-            originalHotbarKeys[i] = minecraft.options.keyHotbarSlots[i].getKey();
+            originalHotbarKeys[i] = ((KeyMappingAccessor) (Object) minecraft.options.keyHotbarSlots[i]).voidbound$getKey();
         }
 
         ClientPlayNetworking.registerGlobalReceiver(KnightFormStatePayload.TYPE, (payload, context) ->
