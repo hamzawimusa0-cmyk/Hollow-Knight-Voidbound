@@ -43,8 +43,12 @@ public final class KnightAnimatable implements GeoAnimatable {
                         ? (player.isSprinting() ? RUN : WALK) : IDLE;
             }
         } else if (!onGround) {
-            if (this.currentAnimation != JUMP || player.tickCount - this.transitionTick >= 7) {
+            // Keep the take-off pose while rising; switch to the fall pose only
+            // once vertical movement has reached the apex and turned downward.
+            if (player.getDeltaMovement().y <= 0.0) {
                 this.currentAnimation = FALL;
+            } else {
+                this.currentAnimation = JUMP;
             }
         } else if (moving) {
             this.currentAnimation = player.isSprinting() ? RUN : WALK;
