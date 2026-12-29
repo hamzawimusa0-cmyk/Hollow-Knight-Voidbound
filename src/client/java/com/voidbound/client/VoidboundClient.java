@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -26,15 +27,34 @@ public final class VoidboundClient implements ClientModInitializer {
             new KeyMapping("key.voidbound.toggle_form", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_R, "category.voidbound")
     );
-    // Read the number keys directly: Minecraft already binds 1-4 to hotbar slots,
-    // and duplicate KeyMappings can compete with those vanilla bindings.
-    private static boolean was1Down;
-    private static boolean was2Down;
-    private static boolean was3Down;
-    private static boolean was4Down;
+    private static final KeyMapping MODE_NAIL = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_nail", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_1, "category.voidbound")
+    );
+    private static final KeyMapping MODE_SOUL = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_soul", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_2, "category.voidbound")
+    );
+    private static final KeyMapping MODE_DREAM = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_dream", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_3, "category.voidbound")
+    );
+    private static final KeyMapping MODE_FOCUS = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_focus", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_4, "category.voidbound")
+    );
+
+    private static InputConstants.Key[] originalHotbarKeys;
+    private static boolean hotbarBindingsOverridden;
 
     @Override
     public void onInitializeClient() {
+        Minecraft minecraft = Minecraft.getInstance();
+        originalHotbarKeys = new InputConstants.Key[4];
+        for (int i = 0; i < originalHotbarKeys.length; i++) {
+            originalHotbarKeys[i] = minecraft.options.keyHotbarSlots[i].getKey();
+        }
+
         ClientPlayNetworking.registerGlobalReceiver(KnightFormStatePayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     try {
@@ -65,7 +85,7 @@ public final class VoidboundClient implements ClientModInitializer {
             KnightClientState.clear();
             KnightFormState.clear();
             KnightModeState.select(KnightModeState.NAIL);
-            was1Down = was2Down = was3Down = was4Down = false;
+            setHotbarBindingsOverridden(false);
         });
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
@@ -77,10 +97,17 @@ public final class VoidboundClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 while (TOGGLE_FORM.consumeClick()) { }
+                while (MODE_NAIL.consumeClick()) { }
+                while (MODE_SOUL.consumeClick()) { }
+                while (MODE_DREAM.consumeClick()) { }
+                while (MODE_FOCUS.consumeClick()) { }
+                setHotbarBindingsOverridden(false);
                 return;
             }
 
             boolean knightActive = KnightClientState.isActive(client.player.getUUID());
+            setHotbarBindingsOverridden(knightActive);
+
             if (knightActive && client.screen instanceof InventoryScreen) {
                 client.setScreen(null);
             }
@@ -92,7 +119,6 @@ public final class VoidboundClient implements ClientModInitializer {
                             || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
 
                     if (!holdingMask) {
-                        // The mask is required to enter the form, but not to leave it.
                         continue;
                     }
                 }
@@ -100,24 +126,34 @@ public final class VoidboundClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new KnightFormRequestPayload(!knightActive));
             }
 
-            long window = client.getWindow().getWindow();
-            boolean key1 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_1);
-            boolean key2 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_2);
-            boolean key3 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_3);
-            boolean key4 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_4);
-
             if (knightActive) {
-                if (key1 && !was1Down) KnightModeState.select(KnightModeState.NAIL);
-                if (key2 && !was2Down) KnightModeState.select(KnightModeState.SOUL);
-                if (key3 && !was3Down) KnightModeState.select(KnightModeState.DREAM_NAIL);
-                if (key4 && !was4Down) KnightModeState.select(KnightModeState.FOCUS);
+                while (MODE_NAIL.consumeClick()) KnightModeState.select(KnightModeState.NAIL);
+                while (MODE_SOUL.consumeClick()) KnightModeState.select(KnightModeState.SOUL);
+                while (MODE_DREAM.consumeClick()) KnightModeState.select(KnightModeState.DREAM_NAIL);
+                while (MODE_FOCUS.consumeClick()) KnightModeState.select(KnightModeState.FOCUS);
+            } else {
+                while (MODE_NAIL.consumeClick()) { }
+                while (MODE_SOUL.consumeClick()) { }
+                while (MODE_DREAM.consumeClick()) { }
+                while (MODE_FOCUS.consumeClick()) { }
             }
-            was1Down = key1;
-            was2Down = key2;
-            was3Down = key3;
-            was4Down = key4;
         });
 
         Voidbound.LOGGER.info("Voidbound synchronized Knight renderer initialized.");
+    }
+
+    private static void setHotbarBindingsOverridden(boolean overridden) {
+        if (hotbarBindingsOverridden == overridden || originalHotbarKeys == null) {
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        for (int i = 0; i < originalHotbarKeys.length; i++) {
+            minecraft.options.keyHotbarSlots[i].setKey(
+                    overridden ? InputConstants.UNKNOWN : originalHotbarKeys[i]
+            );
+        }
+        KeyMapping.resetMapping();
+        hotbarBindingsOverridden = overridden;
     }
 }
