@@ -2,6 +2,7 @@ package com.voidbound.client.model;
 
 import com.voidbound.Voidbound;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 public final class KnightGeoModel extends GeoModel<KnightAnimatable> {
@@ -25,5 +26,16 @@ public final class KnightGeoModel extends GeoModel<KnightAnimatable> {
     @Override
     public ResourceLocation getAnimationResource(KnightAnimatable animatable) {
         return ANIMATIONS;
+    }
+
+    @Override
+    public void setCustomAnimations(KnightAnimatable animatable, long instanceId,
+                                    AnimationState<KnightAnimatable> animationState) {
+        super.setCustomAnimations(animatable, instanceId, animationState);
+        var head = getAnimationProcessor().getBone("head");
+        if (head != null) {
+            head.setRotY(animatable.getHeadYawRadians());
+            head.setRotX(animatable.getHeadPitchRadians());
+        }
     }
 }
