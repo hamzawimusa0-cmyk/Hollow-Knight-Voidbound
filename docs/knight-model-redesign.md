@@ -175,3 +175,13 @@ This is a source-coordinate calculation from the current 23-cuboid geometry and 
 - This is not proof of a collision defect: horns and other decorative geometry may visually extend beyond the collision box. The narrow Z span is also an intentional-looking front-facing model characteristic, but must be checked in the actual rendered side view.
 - Do not change hitbox dimensions or renderer translation from these calculations alone. Next required evidence is a rendered front/side/rear preview with the collision box overlaid, checking feet-to-ground placement and whether horn overhang is visually acceptable.
 - No geometry, texture, renderer, collision, or gameplay source was changed by this audit.
+
+
+## Face-level box-UV overlap audit — 2026-12-29
+
+- Rechecked the current 23 cuboids at face level rather than comparing only their outer UV rectangles. The geometry uses the standard box-mapped UV form (array-valued `uv` entries), so each cuboid's six face regions were expanded from its `origin`, `size`, and UV offset.
+- The audit enumerated 138 face rectangles. It found 13 pairwise face-region intersections, all between `body` and `cloak_lower`; no other cuboid pair produced a face-region intersection in this pass.
+- The intersections include multiple body faces sharing atlas coordinates with cloak-lower faces. This establishes a real UV-atlas overlap, but not yet a visible texture defect: the shared sampled region is predominantly near-black in the committed texture, and a 2D overlap report cannot establish whether the rendered surfaces show a seam or color mismatch.
+- No UVs or texture pixels were changed. Moving the cloak UV island without a rendered comparison could replace a visually intentional dark sample with an unintended patch.
+- The geometry schema describes box UV coordinates as the starting point for cuboid texture mapping; see the official Minecraft geometry documentation: https://learn.microsoft.com/en-us/minecraft/creator/reference/content/visualreference/geometry.v1.12.0?view=minecraft-bedrock-stable
+- Next visual gate remains a render from the committed model and texture, especially the body/cloak junction from front, side, and rear. This audit does not replace that preview.
