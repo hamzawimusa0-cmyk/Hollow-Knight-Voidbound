@@ -22,8 +22,9 @@ public abstract class PlayerDimensionsMixin {
             CallbackInfoReturnable<EntityDimensions> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (entity instanceof Player player && KnightFormState.isActive(player.getUUID())) {
-            // Shorter than a player, with a slightly broader collision footprint.
-            cir.setReturnValue(EntityDimensions.scalable(0.68F, 1.25F));
+            // Crouching must still lower the Knight's collision box, like vanilla.
+            float height = pose == Pose.CROUCHING ? 1.0F : 1.25F;
+            cir.setReturnValue(EntityDimensions.scalable(0.68F, height));
         }
     }
 }
