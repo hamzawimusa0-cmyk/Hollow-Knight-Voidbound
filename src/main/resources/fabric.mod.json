@@ -25,6 +25,7 @@
     "geckolib": ">=4.9.2"
   },
   "mixins": [
+    "voidbound.mixins.json",
     "voidbound.client.mixins.json"
   ]
 }
