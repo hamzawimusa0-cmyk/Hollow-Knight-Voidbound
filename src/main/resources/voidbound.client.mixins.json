@@ -8,7 +8,6 @@
     "KnightHudMixin",
     "KnightInventoryScreenMixin",
     "KnightHotbarKeyMixin",
-    "KeyMappingAccessor",
     "KnightFirstPersonItemMixin",
     "KnightThirdPersonItemMixin"
   ],
