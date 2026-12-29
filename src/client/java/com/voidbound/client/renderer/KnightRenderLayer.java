@@ -61,7 +61,7 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
             float headPitch) {
         animatable.updateFrom(player);
         poseStack.pushPose();
-        poseStack.scale(0.92f, 0.92f, 0.92f);
+        poseStack.scale(0.92f, 0.88f, 0.92f);
         renderer.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
         poseStack.popPose();
     }
