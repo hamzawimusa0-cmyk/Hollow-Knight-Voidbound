@@ -199,3 +199,28 @@ This pass checks the animation math against the actual parent hierarchy in the c
 - If the preview confirms over-rotation, revise the child rotations as local incremental angles so the desired cumulative angle is explicit; keep the existing bone names and hierarchy to avoid breaking animation bindings.
 
 This audit changes documentation only. It does not change geometry, texture, animation, renderer transforms, player dimensions, or gameplay code.
+
+
+## Current source-of-truth audit — 2026-12-29
+
+This section supersedes older "current state" counts above where they conflict. Earlier sections remain as historical records of previous iterations.
+
+- Verified work-branch HEAD at audit time: `77fb83882676bfbbe48ed81c4dcaa3fcf0895e04`.
+- Current geometry file: `src/main/resources/assets/voidbound/geo/knight.geo.json`.
+- Current geometry contains 13 bones and 30 cuboids. Bone names: `root`, `body`, `head`, `left_horn`, `right_horn`, `nail_back`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `cloak_upper`, `cloak_mid`, `cloak_lower`.
+- Current animation file defines seven states: `idle`, `walk`, `run`, `jump`, `fall`, `land`, and `airborne`.
+- The animation tracks currently address body, head, cloak segments, arms, and legs. The `nail_back` bone has no animation track.
+- The head still uses three cuboids; each horn uses five stepped cuboids. This is a measurable source description, not a claim that their rendered silhouette matches the game.
+- The nail_back bone exists in the geometry. This audit makes no changes to it.
+- The texture remains 128 × 128 and has not been repainted in this pass.
+- The current animation controller and render layer were re-read. Movement selection is driven by player ground state, horizontal movement, vertical velocity, and fall distance. This source inspection does not prove the animations play correctly in-game.
+- The latest recorded successful build is GitHub Actions run `52567941720` for this exact HEAD; artifact `voidbound-fabric-1.21.1` was produced. This proves compilation and packaging only.
+- Branch comparison at this audit: work branch is diverged from `main` (21 commits ahead, 2 behind) and from `backup/build-120-2026-12-29` (27 ahead, 5 behind). Do not merge or copy between these branches automatically.
+
+### Next validation gates
+
+1. Produce an actual render preview from the committed geometry and texture, checking front, side, and rear.
+2. Inspect face/eye appearance and mask silhouette before changing UVs or repainting.
+3. Inspect cloak deformation in idle, run, airborne, and landing poses; reduce cumulative nested rotations only if the preview demonstrates over-bending.
+4. Preserve approved player dimensions and renderer placement unless a preview proves a specific alignment fault.
+5. Distinguish build success from visual and in-game acceptance in all future reports.
