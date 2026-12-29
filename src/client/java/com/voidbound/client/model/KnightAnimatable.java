@@ -22,6 +22,21 @@ public final class KnightAnimatable implements GeoAnimatable {
     private int lastUpdatedTick = Integer.MIN_VALUE;
     private int transitionTick;
     private boolean wasOnGround = true;
+    private float headYawRadians;
+    private float headPitchRadians;
+
+    public void setLookAngles(float netHeadYaw, float headPitch) {
+        this.headYawRadians = netHeadYaw * ((float) Math.PI / 180.0F);
+        this.headPitchRadians = headPitch * ((float) Math.PI / 180.0F);
+    }
+
+    public float getHeadYawRadians() {
+        return this.headYawRadians;
+    }
+
+    public float getHeadPitchRadians() {
+        return this.headPitchRadians;
+    }
 
     public void updateFrom(AbstractClientPlayer player) {
         if (this.lastUpdatedTick == player.tickCount)
@@ -43,8 +58,6 @@ public final class KnightAnimatable implements GeoAnimatable {
                         ? (player.isSprinting() ? RUN : WALK) : IDLE;
             }
         } else if (!onGround) {
-            // Keep the take-off pose while rising; switch to the fall pose only
-            // once vertical movement has reached the apex and turned downward.
             if (player.getDeltaMovement().y <= 0.0) {
                 this.currentAnimation = FALL;
             } else {
