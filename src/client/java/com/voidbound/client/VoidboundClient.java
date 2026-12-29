@@ -98,8 +98,7 @@ public final class VoidboundClient implements ClientModInitializer {
                         || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
 
                 if (!holdingMask) {
-                    client.player.displayClientMessage(
-                            Component.translatable("message.voidbound.hold_mask"), true);
+                    // Do not show a misleading prompt when the player does not own/hold the mask.
                     continue;
                 }
 
