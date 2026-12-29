@@ -76,3 +76,30 @@ References:
 - GeckoLib 4 documents the separate resource paths for geo model, texture, and animation files: https://github.com/bernie-g/geckolib/wiki/Geo-Models-%28Geckolib4%29
 
 These are design and workflow references. No copyrighted Hollow Knight art or game texture has been copied into the project.
+
+
+## First geometry pass — 2026-12-29
+
+A first isolated geometry pass has been committed on this branch. It changes only the model geometry resource and the CI branch filter; it does not alter the approved player dimensions, eye height, transformation state, hotbar, inventory, or renderer translation.
+
+### What changed
+
+- The mask is now built from a wider central volume with narrower upper and lower tiers to soften the rectangular outline.
+- Horns retain their existing bone names and three-piece construction, but their proportions and taper were adjusted to read less like uniform steps.
+- The body, arms, and legs were made more compact and proportionally consistent while preserving the animation bone names.
+- The cloak remains split into the existing upper/lower bones, with a broad center and separate side panels to create a more deliberate silhouette.
+- The existing texture file was inspected as an image: it is a 128 × 128 PNG with a very sparse, mostly white/gray/navy pixel palette. The texture was not modified in this pass because its UV-face mapping needs a dedicated preview before repainting.
+
+### What is not yet verified
+
+- No rendered model preview has been inspected from front, side, and rear after this geometry change.
+- The model-to-hitbox and foot-to-ground alignment remain unverified; renderer translation is unchanged.
+- Existing animation bone names are preserved, but the new proportions still need a visual animation check.
+- A successful build has not yet been observed for this work branch. The current workflow originally only triggered on `main` and `backup/**`; it now also includes `work/**` so isolated model branches can be built. No run is currently listed for the latest branch commit, so compilation must not be claimed.
+
+### Change commits
+
+- Geometry silhouette pass: `517e01f7649b149511975303461d664ac1019442`
+- Enable CI on work branches: `d5b99aa6562019e529793969ce81878a1005904d`
+
+This is an initial geometry iteration, not a final or game-verified model.
