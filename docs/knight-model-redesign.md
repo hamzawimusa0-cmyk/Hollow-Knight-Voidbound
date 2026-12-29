@@ -185,3 +185,17 @@ This is a source-coordinate calculation from the current 23-cuboid geometry and 
 - No UVs or texture pixels were changed. Moving the cloak UV island without a rendered comparison could replace a visually intentional dark sample with an unintended patch.
 - The geometry schema describes box UV coordinates as the starting point for cuboid texture mapping; see the official Minecraft geometry documentation: https://learn.microsoft.com/en-us/minecraft/creator/reference/content/visualreference/geometry.v1.12.0?view=minecraft-bedrock-stable
 - Next visual gate remains a render from the committed model and texture, especially the body/cloak junction from front, side, and rear. This audit does not replace that preview.
+
+
+## Nested cloak rotation accumulation audit — 2026-12-29
+
+This pass checks the animation math against the actual parent hierarchy in the current geometry. It is a source-level calculation, not a visual judgment.
+
+- The cloak bones form a nested chain: `cloak_upper` → `cloak_mid` → `cloak_lower`. Rotations on a child are therefore applied in the already-rotated parent coordinate frame; for rotations around the same X axis, their angular contributions accumulate along the chain.
+- In all six animation states, all three cloak bones have rotation tracks. At matching keyframes, their X rotations currently use the ratios 100% / 87.75% / 47.25% of the upper segment's magnitude.
+- The resulting approximate end-segment rotation (sum of the three local X rotations) is 2.35× the upper-bone angle: idle ±2.35°; walk −16.45° / +11.75°; run −35.25° / +25.85°; jump −32.9° at its peak key; fall +28.2° to +39.95°; land +23.5° to −18.8°.
+- This may be an intentional exaggerated trailing motion, but it is not equivalent to a simple 65% / 35% split of one prior rotation: the current nested chain amplifies the total rotation rather than preserving it. It could produce excessive folding or a cloak that swings farther than the animation author intended.
+- No animation values were changed in this audit. Without a rendered pose, reducing the values could also make the cloak look lifeless. The next preview should inspect the cloak at the run extreme (approximately −35.25° cumulative) and fall extreme (approximately +39.95° cumulative), plus the idle pose, from side and rear views.
+- If the preview confirms over-rotation, revise the child rotations as local incremental angles so the desired cumulative angle is explicit; keep the existing bone names and hierarchy to avoid breaking animation bindings.
+
+This audit changes documentation only. It does not change geometry, texture, animation, renderer transforms, player dimensions, or gameplay code.
