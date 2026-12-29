@@ -1,6 +1,10 @@
 package com.voidbound.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import com.voidbound.client.KnightClientState;
 import com.voidbound.client.model.KnightAnimatable;
 import com.voidbound.client.model.KnightGeoModel;
@@ -79,6 +83,28 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
     private static final class KnightObjectRenderer extends GeoObjectRenderer<KnightAnimatable> {
         private KnightObjectRenderer() {
             super(new KnightGeoModel());
+        }
+
+        @Override
+        public void preRender(
+                PoseStack poseStack,
+                KnightAnimatable animatable,
+                BakedGeoModel model,
+                @Nullable MultiBufferSource bufferSource,
+                @Nullable VertexConsumer buffer,
+                boolean isReRender,
+                float partialTick,
+                int packedLight,
+                int packedOverlay,
+                int colour) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer,
+                    isReRender, partialTick, packedLight, packedOverlay, colour);
+
+            // GeoObjectRenderer adds a block-centering offset (+0.5, +0.51, +0.5).
+            // This model is attached to a player's already-positioned render layer,
+            // not rendered as a block/object, so cancel that offset to anchor the
+            // Knight at the player's feet and centerline.
+            poseStack.translate(-0.5f, -0.51f, -0.5f);
         }
     }
 }
