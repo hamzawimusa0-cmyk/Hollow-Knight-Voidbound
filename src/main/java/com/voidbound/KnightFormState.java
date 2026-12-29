@@ -22,6 +22,10 @@ public final class KnightFormState {
         return active ? ACTIVE_PLAYERS.add(playerId) : ACTIVE_PLAYERS.remove(playerId);
     }
 
+    public static Set<UUID> activePlayersSnapshot() {
+        return Set.copyOf(ACTIVE_PLAYERS);
+    }
+
     public static void clear() {
         ACTIVE_PLAYERS.clear();
     }
