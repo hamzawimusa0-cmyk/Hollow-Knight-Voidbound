@@ -123,3 +123,12 @@ This is an initial geometry iteration, not a final or game-verified model.
 - Updated existing cloak animation tracks by distributing the former lower segment's rotation across the middle and lower segments (65% / 35%) to keep their combined motion close to the previous lower-cloak swing.
 - Preserved player collision dimensions, eye height, renderer scale and translation, transformation logic, and all non-cloak geometry.
 - This is a structural/animation pass only. It still requires a rendered front/side/rear preview and in-game check for seams, pivot behavior, and cloak clipping before acceptance.
+
+
+## Build verification after the 12-bone cloak pass — 2026-12-29
+
+- GitHub Actions run #136 (`52544654656`) for head `bd888dbe81aaf355b9c33e11f67b785891cf8726` completed with conclusion `success`.
+- Java 21 setup, Gradle setup, `gradle build --no-daemon`, and artifact upload all completed successfully.
+- Artifact `voidbound-fabric-1.21.1` was created (57,576 bytes; expires 2027-01-12).
+- This confirms the 12-bone model and six animation definitions compile/package. It does not establish visual quality, cloak seam continuity, in-game pivot behavior, or collision alignment.
+- Next visual gate remains an actual rendered preview using the committed geometry and texture, checked from front/side/rear and in representative animation poses.
