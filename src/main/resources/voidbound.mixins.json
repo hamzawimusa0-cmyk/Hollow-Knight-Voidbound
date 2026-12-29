@@ -5,7 +5,8 @@
   "mixins": [
     "PlayerDimensionsMixin",
     "PlayerEyeHeightMixin",
-    "KnightMovementMixin"
+    "KnightMovementMixin",
+    "PlayerElytraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
