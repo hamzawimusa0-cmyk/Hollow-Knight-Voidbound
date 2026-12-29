@@ -237,3 +237,14 @@ A targeted animation pass was committed after the nested-rotation audit.
 - This is a source-level correction to cumulative angle math. Its visual quality still needs front/side/rear rendered checks and an in-game run/fall test; do not call the cloak animation final before that review.
 
 Commit: `bc13f69d5e80178aa7c978cb11c9adadb7726835`.
+
+
+## Nail secondary-motion pass — 2026-12-29
+
+- Added a dedicated `nail_back` rotation track to all seven existing states: idle, walk, run, jump, fall, land, and airborne.
+- Motion is intentionally subtle: the Nail follows the body's movement with a small delayed sway rather than behaving like a loose weapon. The run sway is slightly stronger than the walk sway; take-off and landing have brief counter-motions.
+- Normalized duplicate numeric time aliases (`1` / `1.0` and `2` / `2.0`) in the idle `cloak_mid` and `cloak_lower` tracks, leaving one key per time to avoid ambiguous duplicate timestamps.
+- No geometry, texture, UV, renderer placement, collision dimensions, or gameplay behavior was changed.
+- This is an animation-resource update and still requires a rendered preview/in-game check to confirm the Nail does not intersect the cloak or look detached.
+
+Commit: `2d55269f128f094b50f762df39295bc7f848ece9`.
