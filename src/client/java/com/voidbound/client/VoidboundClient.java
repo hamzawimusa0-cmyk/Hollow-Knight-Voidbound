@@ -86,13 +86,15 @@ public final class VoidboundClient implements ClientModInitializer {
             }
 
             while (TOGGLE_FORM.consumeClick()) {
-                boolean holdingMask =
-                        client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
-                        || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
+                if (!knightActive) {
+                    boolean holdingMask =
+                            client.player.getMainHandItem().is(VoidboundItems.HOLLOW_MASK)
+                            || client.player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
 
-                if (!holdingMask) {
-                    // Do not show a misleading prompt when the player does not own/hold the mask.
-                    continue;
+                    if (!holdingMask) {
+                        // The mask is required to enter the form, but not to leave it.
+                        continue;
+                    }
                 }
 
                 ClientPlayNetworking.send(new KnightFormRequestPayload(!knightActive));
