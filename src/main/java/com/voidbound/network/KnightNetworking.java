@@ -1,5 +1,6 @@
 package com.voidbound.network;
 
+import com.voidbound.KnightFormState;
 import com.voidbound.VoidboundItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -9,13 +10,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
 public final class KnightNetworking {
-    private static final Set<UUID> ACTIVE_PLAYERS = new HashSet<>();
-
     private KnightNetworking() {
     }
 
@@ -40,7 +38,7 @@ public final class KnightNetworking {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer joiningPlayer = handler.player;
-            for (UUID activeId : ACTIVE_PLAYERS) {
+            for (UUID activeId : getActivePlayers()) {
                 ServerPlayNetworking.send(joiningPlayer,
                         new KnightFormStatePayload(activeId.toString(), true));
             }
@@ -59,7 +57,7 @@ public final class KnightNetworking {
         });
 
         // A newly registered server starts with no active transformations.
-        ACTIVE_PLAYERS.clear();
+        KnightFormState.clear();
     }
 
     private static boolean isHoldingMask(ServerPlayer player) {
@@ -67,10 +65,19 @@ public final class KnightNetworking {
                 || player.getOffhandItem().is(VoidboundItems.HOLLOW_MASK);
     }
 
+    private static Set<UUID> getActivePlayers() {
+        return KnightFormState.activePlayersSnapshot();
+    }
+
     private static void setActive(MinecraftServer server, UUID playerId, boolean active) {
-        boolean changed = active ? ACTIVE_PLAYERS.add(playerId) : ACTIVE_PLAYERS.remove(playerId);
+        boolean changed = KnightFormState.setActive(playerId, active);
         if (!changed) {
             return;
+        }
+
+        ServerPlayer changedPlayer = server.getPlayerList().getPlayer(playerId);
+        if (changedPlayer != null) {
+            changedPlayer.refreshDimensions();
         }
 
         KnightFormStatePayload update = new KnightFormStatePayload(playerId.toString(), active);
