@@ -1,6 +1,7 @@
 package com.voidbound.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.voidbound.KnightFormState;
 import com.voidbound.Voidbound;
 import com.voidbound.VoidboundItems;
 import com.voidbound.client.renderer.KnightRenderLayer;
@@ -36,6 +37,12 @@ public final class VoidboundClient implements ClientModInitializer {
                     try {
                         UUID playerId = UUID.fromString(payload.playerId());
                         KnightClientState.setActive(playerId, payload.active());
+                        KnightFormState.setActive(playerId, payload.active());
+                        if (context.client().level != null) {
+                            context.client().level.players().stream()
+                                    .filter(player -> player.getUUID().equals(playerId))
+                                    .forEach(net.minecraft.client.player.AbstractClientPlayer::refreshDimensions);
+                        }
 
                         if (context.client().player != null
                                 && context.client().player.getUUID().equals(playerId)) {
@@ -51,7 +58,10 @@ public final class VoidboundClient implements ClientModInitializer {
                     }
                 }));
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> KnightClientState.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            KnightClientState.clear();
+            KnightFormState.clear();
+        });
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
             if (entityRenderer instanceof PlayerRenderer playerRenderer) {
