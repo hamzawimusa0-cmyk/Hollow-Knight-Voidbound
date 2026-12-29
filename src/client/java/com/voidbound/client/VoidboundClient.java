@@ -26,16 +26,12 @@ public final class VoidboundClient implements ClientModInitializer {
             new KeyMapping("key.voidbound.toggle_form", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_R, "category.voidbound")
     );
-    private static final KeyMapping SELECT_NAIL = registerModeKey("key.voidbound.mode_nail", GLFW.GLFW_KEY_1);
-    private static final KeyMapping SELECT_SOUL = registerModeKey("key.voidbound.mode_soul", GLFW.GLFW_KEY_2);
-    private static final KeyMapping SELECT_DREAM = registerModeKey("key.voidbound.mode_dream", GLFW.GLFW_KEY_3);
-    private static final KeyMapping SELECT_FOCUS = registerModeKey("key.voidbound.mode_focus", GLFW.GLFW_KEY_4);
-
-    private static KeyMapping registerModeKey(String translationKey, int key) {
-        return KeyBindingHelper.registerKeyBinding(
-                new KeyMapping(translationKey, InputConstants.Type.KEYSYM, key, "category.voidbound")
-        );
-    }
+    // Read the number keys directly: Minecraft already binds 1-4 to hotbar slots,
+    // and duplicate KeyMappings can compete with those vanilla bindings.
+    private static boolean was1Down;
+    private static boolean was2Down;
+    private static boolean was3Down;
+    private static boolean was4Down;
 
     @Override
     public void onInitializeClient() {
@@ -69,6 +65,7 @@ public final class VoidboundClient implements ClientModInitializer {
             KnightClientState.clear();
             KnightFormState.clear();
             KnightModeState.select(KnightModeState.NAIL);
+            was1Down = was2Down = was3Down = was4Down = false;
         });
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
@@ -80,10 +77,6 @@ public final class VoidboundClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 while (TOGGLE_FORM.consumeClick()) { }
-                while (SELECT_NAIL.consumeClick()) { }
-                while (SELECT_SOUL.consumeClick()) { }
-                while (SELECT_DREAM.consumeClick()) { }
-                while (SELECT_FOCUS.consumeClick()) { }
                 return;
             }
 
@@ -105,17 +98,22 @@ public final class VoidboundClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new KnightFormRequestPayload(!knightActive));
             }
 
+            long window = client.getWindow().getWindow();
+            boolean key1 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_1);
+            boolean key2 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_2);
+            boolean key3 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_3);
+            boolean key4 = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_4);
+
             if (knightActive) {
-                if (SELECT_NAIL.consumeClick()) KnightModeState.select(KnightModeState.NAIL);
-                if (SELECT_SOUL.consumeClick()) KnightModeState.select(KnightModeState.SOUL);
-                if (SELECT_DREAM.consumeClick()) KnightModeState.select(KnightModeState.DREAM_NAIL);
-                if (SELECT_FOCUS.consumeClick()) KnightModeState.select(KnightModeState.FOCUS);
-            } else {
-                while (SELECT_NAIL.consumeClick()) { }
-                while (SELECT_SOUL.consumeClick()) { }
-                while (SELECT_DREAM.consumeClick()) { }
-                while (SELECT_FOCUS.consumeClick()) { }
+                if (key1 && !was1Down) KnightModeState.select(KnightModeState.NAIL);
+                if (key2 && !was2Down) KnightModeState.select(KnightModeState.SOUL);
+                if (key3 && !was3Down) KnightModeState.select(KnightModeState.DREAM_NAIL);
+                if (key4 && !was4Down) KnightModeState.select(KnightModeState.FOCUS);
             }
+            was1Down = key1;
+            was2Down = key2;
+            was3Down = key3;
+            was4Down = key4;
         });
 
         Voidbound.LOGGER.info("Voidbound synchronized Knight renderer initialized.");
