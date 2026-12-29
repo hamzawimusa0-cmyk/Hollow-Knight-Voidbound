@@ -14,6 +14,8 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 import software.bernie.geckolib.renderer.layer.vanilla.GeoObjectVanillaRenderLayer;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 
 public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
@@ -25,6 +27,9 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
     private static final GeoObjectRenderer<KnightAnimatable> RENDERER =
             new KnightObjectRenderer();
 
+    // GeckoLib's default attached-layer cache is shared per Level. Keep animation state per player instead.
+    private final Map<AbstractClientPlayer, KnightAnimatable> playerAnimatables = new WeakHashMap<>();
+
     public KnightRenderLayer(PlayerRenderer parent) {
         super(parent, new Function<Level, KnightAnimatable>() {
             @Override
@@ -32,6 +37,11 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
                 return new KnightAnimatable();
             }
         });
+    }
+
+    @Override
+    public KnightAnimatable getAnimatableInstance(AbstractClientPlayer player) {
+        return this.playerAnimatables.computeIfAbsent(player, ignored -> new KnightAnimatable());
     }
 
     @Override
