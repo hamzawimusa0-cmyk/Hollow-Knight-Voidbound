@@ -3,7 +3,8 @@
   "package": "com.voidbound.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PlayerDimensionsMixin"
+    "PlayerDimensionsMixin",
+    "KnightMovementMixin"
   ],
   "injectors": {
     "defaultRequire": 1
