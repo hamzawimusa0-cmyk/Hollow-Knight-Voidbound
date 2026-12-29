@@ -105,6 +105,12 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
             // not rendered as a block/object, so cancel that offset to anchor the
             // Knight at the player's feet and centerline.
             poseStack.translate(-0.5f, -0.51f, -0.5f);
+
+            // The player feature layer is anchored at the entity origin, while the
+            // current Knight geo is visibly floating and slightly rear-shifted.
+            // Keep the established 1.25-block model scale; calibrate only the
+            // rendered mesh downward and toward the player's centerline.
+            poseStack.translate(0.0f, -0.5f, 0.4f);
         }
     }
 }
