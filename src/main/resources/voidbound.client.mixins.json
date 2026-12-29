@@ -6,7 +6,9 @@
     "PlayerModelMixin",
     "HumanoidArmorLayerMixin",
     "KnightHudMixin",
-    "KnightInventoryScreenMixin"
+    "KnightInventoryScreenMixin",
+    "KnightFirstPersonItemMixin",
+    "KnightThirdPersonItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
