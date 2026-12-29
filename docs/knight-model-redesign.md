@@ -95,7 +95,7 @@ A first isolated geometry pass has been committed on this branch. It changes onl
 - No rendered model preview has been inspected from front, side, and rear after this geometry change.
 - The model-to-hitbox and foot-to-ground alignment remain unverified; renderer translation is unchanged.
 - Existing animation bone names are preserved, but the new proportions still need a visual animation check.
-- A successful build has not yet been observed for this work branch. The current workflow originally only triggered on `main` and `backup/**`; it now also includes `work/**` so isolated model branches can be built. No run is currently listed for the latest branch commit, so compilation must not be claimed.
+- The isolated work branch build has now succeeded: GitHub Actions run #132 (`52543136415`) completed successfully for head `dfae28e1bac06abe8f513786d28bccfea22dda55`, and uploaded the `voidbound-fabric-1.21.1` artifact. This confirms compilation/package production only; it does not verify the rendered model or in-game alignment.
 
 ### Change commits
 
@@ -103,3 +103,13 @@ A first isolated geometry pass has been committed on this branch. It changes onl
 - Enable CI on work branches: `d5b99aa6562019e529793969ce81878a1005904d`
 
 This is an initial geometry iteration, not a final or game-verified model.
+
+
+## Follow-up verification — 2026-12-29
+
+- Confirmed branch separation through GitHub: `work/knight-model-redesign` is 5 commits ahead of `main` and 0 behind. `main` remains at `e1fc744443b47f48b1b11d6fd901d36defe099d3`; the Claude backup branch was read only and not modified.
+- Confirmed the work branch head is `dfae28e1bac06abe8f513786d28bccfea22dda55`. The geometry pass commit is `517e01f7649b149511975303461d664ac1019442`; CI branch-trigger change is `d5b99aa6562019e529793969ce81878a1005904d`.
+- GitHub Actions run #132 completed successfully. The build job, Java 21 setup, Gradle setup, `gradle build --no-daemon`, and artifact upload all completed successfully. Artifact: `voidbound-fabric-1.21.1`.
+- The PNG was retrieved and viewed directly from the work branch. It is 128 × 128 and has a sparse pixel layout. No UV edits were made; the texture needs a face-by-face UV preview before repainting.
+- The new geometry is still a cuboid-based low-poly model. The head is narrower and shorter than the previous pass; horns remain three-piece stepped tapers; cloak is still composed of rectangular panels. These changes are measurable source edits, not proof that the silhouette now matches the reference.
+- Next gate: produce a rendered preview of the actual geometry with its actual texture, inspect front/side/rear and animation poses, then decide whether another geometry pass or UV/texture correction is justified. Do not change renderer translation or approved hitbox dimensions without visual evidence.
