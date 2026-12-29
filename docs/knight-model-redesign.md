@@ -113,3 +113,13 @@ This is an initial geometry iteration, not a final or game-verified model.
 - The PNG was retrieved and viewed directly from the work branch. It is 128 × 128 and has a sparse pixel layout. No UV edits were made; the texture needs a face-by-face UV preview before repainting.
 - The new geometry is still a cuboid-based low-poly model. The head is narrower and shorter than the previous pass; horns remain three-piece stepped tapers; cloak is still composed of rectangular panels. These changes are measurable source edits, not proof that the silhouette now matches the reference.
 - Next gate: produce a rendered preview of the actual geometry with its actual texture, inspect front/side/rear and animation poses, then decide whether another geometry pass or UV/texture correction is justified. Do not change renderer translation or approved hitbox dimensions without visual evidence.
+
+
+## Articulated cloak pass — 2026-12-29
+
+- Expanded the model skeleton from 11 to 12 bones by adding `cloak_mid`.
+- The cloak now forms a parent chain: `cloak_upper` → `cloak_mid` → `cloak_lower`, so movement can travel progressively down the fabric.
+- Split the former lower cloak volume into middle and lower sections while retaining the overall lower silhouette bounds; side panels were split between the two segments.
+- Updated existing cloak animation tracks by distributing the former lower segment's rotation across the middle and lower segments (65% / 35%) to keep their combined motion close to the previous lower-cloak swing.
+- Preserved player collision dimensions, eye height, renderer scale and translation, transformation logic, and all non-cloak geometry.
+- This is a structural/animation pass only. It still requires a rendered front/side/rear preview and in-game check for seams, pivot behavior, and cloak clipping before acceptance.
