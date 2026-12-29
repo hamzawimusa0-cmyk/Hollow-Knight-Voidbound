@@ -48,9 +48,11 @@ public final class KnightNetworking {
                 setActive(server, handler.player.getUUID(), false));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // Once transformed, the form is independent of the selected hotbar slot.
+            // Switching 1-4 must never silently cancel the form or make R unusable.
             for (UUID activeId : getActivePlayers()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(activeId);
-                if (player == null || player.isDeadOrDying() || !isHoldingMask(player)) {
+                if (player == null || player.isDeadOrDying()) {
                     setActive(server, activeId, false);
                 }
             }
