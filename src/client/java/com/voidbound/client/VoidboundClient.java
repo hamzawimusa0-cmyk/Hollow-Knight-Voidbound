@@ -27,26 +27,17 @@ public final class VoidboundClient implements ClientModInitializer {
             new KeyMapping("key.voidbound.toggle_form", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_R, "category.voidbound")
     );
-    private static final KeyMapping MODE_NAIL = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_nail", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_1, "category.voidbound")
-    );
-    private static final KeyMapping MODE_SOUL = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_soul", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_2, "category.voidbound")
-    );
-    private static final KeyMapping MODE_DREAM = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_dream", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_3, "category.voidbound")
-    );
-    private static final KeyMapping MODE_FOCUS = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_focus", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_4, "category.voidbound")
-    );
+
+    // Number keys are read directly from GLFW while transformed. Registering
+    // duplicate KeyMappings for the vanilla hotbar keys caused inconsistent
+    // click consumption (only some modes were selected).
+    private static boolean mode1WasDown;
+    private static boolean mode2WasDown;
+    private static boolean mode3WasDown;
+    private static boolean mode4WasDown;
 
     @Override
     public void onInitializeClient() {
-        Minecraft minecraft = Minecraft.getInstance();
         ClientPlayNetworking.registerGlobalReceiver(KnightFormStatePayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     try {
@@ -77,6 +68,7 @@ public final class VoidboundClient implements ClientModInitializer {
             KnightClientState.clear();
             KnightFormState.clear();
             KnightModeState.select(KnightModeState.NAIL);
+            resetModeKeyStates();
         });
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
@@ -88,10 +80,7 @@ public final class VoidboundClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 while (TOGGLE_FORM.consumeClick()) { }
-                while (MODE_NAIL.consumeClick()) { }
-                while (MODE_SOUL.consumeClick()) { }
-                while (MODE_DREAM.consumeClick()) { }
-                while (MODE_FOCUS.consumeClick()) { }
+                resetModeKeyStates();
                 return;
             }
 
@@ -115,20 +104,32 @@ public final class VoidboundClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new KnightFormRequestPayload(!knightActive));
             }
 
-            if (knightActive) {
-                while (MODE_NAIL.consumeClick()) KnightModeState.select(KnightModeState.NAIL);
-                while (MODE_SOUL.consumeClick()) KnightModeState.select(KnightModeState.SOUL);
-                while (MODE_DREAM.consumeClick()) KnightModeState.select(KnightModeState.DREAM_NAIL);
-                while (MODE_FOCUS.consumeClick()) KnightModeState.select(KnightModeState.FOCUS);
-            } else {
-                while (MODE_NAIL.consumeClick()) { }
-                while (MODE_SOUL.consumeClick()) { }
-                while (MODE_DREAM.consumeClick()) { }
-                while (MODE_FOCUS.consumeClick()) { }
+            long window = client.getWindow().getWindow();
+            boolean mode1Down = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_1);
+            boolean mode2Down = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_2);
+            boolean mode3Down = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_3);
+            boolean mode4Down = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_4);
+
+            if (knightActive && client.screen == null) {
+                if (mode1Down && !mode1WasDown) KnightModeState.select(KnightModeState.NAIL);
+                if (mode2Down && !mode2WasDown) KnightModeState.select(KnightModeState.SOUL);
+                if (mode3Down && !mode3WasDown) KnightModeState.select(KnightModeState.DREAM_NAIL);
+                if (mode4Down && !mode4WasDown) KnightModeState.select(KnightModeState.FOCUS);
             }
+
+            mode1WasDown = mode1Down;
+            mode2WasDown = mode2Down;
+            mode3WasDown = mode3Down;
+            mode4WasDown = mode4Down;
         });
 
         Voidbound.LOGGER.info("Voidbound synchronized Knight renderer initialized.");
     }
 
+    private static void resetModeKeyStates() {
+        mode1WasDown = false;
+        mode2WasDown = false;
+        mode3WasDown = false;
+        mode4WasDown = false;
+    }
 }
