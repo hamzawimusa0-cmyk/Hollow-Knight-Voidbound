@@ -5,6 +5,7 @@
   "client": [
     "PlayerModelMixin",
     "HumanoidArmorLayerMixin",
+    "ElytraLayerMixin",
     "KnightHudMixin",
     "KnightInventoryScreenMixin",
     "KnightMouseScrollMixin",
