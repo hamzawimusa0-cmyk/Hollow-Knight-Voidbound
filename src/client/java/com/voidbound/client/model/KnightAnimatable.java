@@ -22,6 +22,7 @@ public final class KnightAnimatable implements GeoAnimatable {
     private RawAnimation currentAnimation = IDLE;
     private int lastUpdatedTick = Integer.MIN_VALUE;
     private int transitionTick;
+    private float airborneFallDistance;
     private boolean wasOnGround = true;
     private float headYawRadians;
     private float headPitchRadians;
@@ -50,9 +51,22 @@ public final class KnightAnimatable implements GeoAnimatable {
         if (this.wasOnGround && !onGround) {
             this.currentAnimation = JUMP;
             this.transitionTick = player.tickCount;
-        } else if (!this.wasOnGround && onGround) {
-            this.currentAnimation = LAND;
-            this.transitionTick = player.tickCount;
+            this.airborneFallDistance = 0.0F;
+        } else if (!onGround) {
+            this.airborneFallDistance = Math.max(this.airborneFallDistance, player.fallDistance);
+        }
+
+        if (!this.wasOnGround && onGround) {
+            // Hollow Knight only uses the hard-landing recovery after a long fall.
+            // Short hops and ordinary drops return directly to the normal movement state.
+            if (this.airborneFallDistance >= 7.0F) {
+                this.currentAnimation = LAND;
+                this.transitionTick = player.tickCount;
+            } else {
+                this.currentAnimation = moving
+                        ? (player.isSprinting() ? RUN : WALK) : IDLE;
+            }
+            this.airborneFallDistance = 0.0F;
         } else if (this.currentAnimation == LAND) {
             if (player.tickCount - this.transitionTick >= 6) {
                 this.currentAnimation = moving
