@@ -25,4 +25,14 @@ public abstract class PlayerDimensionsMixin {
             cir.setReturnValue(EntityDimensions.scalable(0.45F, 1.25F));
         }
     }
+
+    @Inject(method = "getEyeHeight", at = @At("HEAD"), cancellable = true)
+    private void voidbound$useKnightEyeHeight(
+            Pose pose,
+            CallbackInfoReturnable<Float> cir) {
+        Entity entity = (Entity) (Object) this;
+        if (entity instanceof Player player && KnightFormState.isActive(player.getUUID())) {
+            cir.setReturnValue(1.05F);
+        }
+    }
 }
