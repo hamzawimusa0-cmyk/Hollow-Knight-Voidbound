@@ -18,7 +18,7 @@ public abstract class KnightHudMixin {
     private static final int SLOT_HEIGHT = 25;
     private static final int SLOT_GAP = 4;
 
-    @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderItemHotbar", at = @At("HEAD"), cancellable = true)
     private void voidbound$replaceHotbar(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null
