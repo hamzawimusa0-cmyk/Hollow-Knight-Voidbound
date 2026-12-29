@@ -7,7 +7,6 @@
     "HumanoidArmorLayerMixin",
     "KnightHudMixin",
     "KnightInventoryScreenMixin",
-    "KnightHotbarKeyMixin",
     "KnightMouseScrollMixin",
     "KnightFirstPersonItemMixin",
     "KnightThirdPersonItemMixin"
