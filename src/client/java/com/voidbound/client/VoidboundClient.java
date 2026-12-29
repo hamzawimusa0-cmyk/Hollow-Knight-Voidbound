@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -71,7 +72,12 @@ public final class VoidboundClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
-                while (TOGGLE_FORM.consumeClick()) {
+                if (KnightClientState.isActive(client.player.getUUID())
+                    && client.screen instanceof InventoryScreen) {
+                client.setScreen(null);
+            }
+
+            while (TOGGLE_FORM.consumeClick()) {
                     // Discard key presses while no world is active.
                 }
                 return;
