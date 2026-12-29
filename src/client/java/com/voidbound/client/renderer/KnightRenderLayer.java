@@ -100,7 +100,7 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
             // Cancel GeoObjectRenderer's default centering, then place the Knight
             // slightly lower relative to the player's unchanged collision box.
             poseStack.translate(-0.5f, -0.51f, -0.5f);
-            poseStack.translate(0.0f, -1.00f, 0.4f);
+            poseStack.translate(0.0f, -0.75f, 0.4f);
         }
     }
 }
