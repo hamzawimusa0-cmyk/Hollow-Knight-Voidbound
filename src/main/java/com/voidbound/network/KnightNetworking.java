@@ -80,6 +80,10 @@ public final class KnightNetworking {
         ServerPlayer changedPlayer = server.getPlayerList().getPlayer(playerId);
         if (changedPlayer != null) {
             changedPlayer.refreshDimensions();
+            if (active) {
+                // End an Elytra glide immediately when the Knight form activates.
+                changedPlayer.stopFallFlying();
+            }
         }
 
         KnightFormStatePayload update = new KnightFormStatePayload(playerId.toString(), active);
