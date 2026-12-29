@@ -1,7 +1,6 @@
 package com.voidbound.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.voidbound.client.KnightClientState;
 import com.voidbound.client.model.KnightAnimatable;
 import com.voidbound.client.model.KnightGeoModel;
@@ -10,7 +9,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
 import software.bernie.geckolib.renderer.layer.vanilla.GeoObjectVanillaRenderLayer;
 
@@ -27,7 +25,7 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
     private static final GeoObjectRenderer<KnightAnimatable> RENDERER =
             new KnightObjectRenderer();
 
-    // GeckoLib's default attached-layer cache is shared per Level. Keep animation state per player instead.
+    // Keep animation state independent for each player.
     private final Map<AbstractClientPlayer, KnightAnimatable> playerAnimatables = new WeakHashMap<>();
 
     public KnightRenderLayer(PlayerRenderer parent) {
@@ -61,6 +59,8 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
             float headPitch) {
         animatable.updateFrom(player);
         poseStack.pushPose();
+        // Model geometry is authored in pixels: this yields a ~1.25 block tall Knight
+        // with a broad cloak/head silhouette while keeping the body proportions intact.
         poseStack.scale(0.92f, 0.88f, 0.92f);
         renderer.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
         poseStack.popPose();
@@ -79,23 +79,6 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
     private static final class KnightObjectRenderer extends GeoObjectRenderer<KnightAnimatable> {
         private KnightObjectRenderer() {
             super(new KnightGeoModel());
-        }
-
-        @Override
-        public void preRender(
-                PoseStack poseStack,
-                KnightAnimatable animatable,
-                BakedGeoModel model,
-                MultiBufferSource bufferSource,
-                VertexConsumer buffer,
-                boolean isReRender,
-                float partialTick,
-                int packedLight,
-                int packedOverlay,
-                int colour) {
-            super.preRender(poseStack, animatable, model, bufferSource, buffer,
-                    isReRender, partialTick, packedLight, packedOverlay, colour);
-            poseStack.translate(-0.5f, -0.51f, -0.5f);
         }
     }
 }
