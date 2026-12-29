@@ -46,3 +46,33 @@ References:
 - Blockbench Minecraft style guide: https://blockbench.net/wiki/guides/minecraft-style-guide/
 - GeckoLib 4 Geo Models: https://github.com/bernie-g/geckolib/wiki/Geo-Models-%28Geckolib4%29
 - Hollow Knight promotional Knight art is attributed to Team Cherry; use it only as a visual reference and create original project geometry/texture rather than copying the art asset.
+
+
+## Review pass — 2026-12-29
+
+### Geometry audit (source inspection; not an in-game visual claim)
+
+- The mask currently uses a main cuboid of 8 × 7.5 × 5.5 model units plus two thin overlay cuboids. This explains why the silhouette can read as a box rather than a smooth mask.
+- Each horn is assembled from three stepped cuboids. The current silhouette therefore reads as segmented/stair-stepped instead of one clean curved taper.
+- The body is a narrow cuboid (4.5 × 6 × 2.7); arms are separate narrow cuboids and legs are two equal 2.5 × 5 × 2.5 blocks.
+- The cloak is split into upper/lower bones, which is a useful start for independent movement, but its geometry is still made from broad rectangular cuboids. Its outer edge is not yet shaped into the softer, uneven silhouette requested.
+- The geometry declares a 128 × 128 texture. The texture itself must be inspected in an image-capable editor before any UV or paint changes; source inspection alone cannot verify the visible texture, face orientation, or seams.
+- The root and model coordinates use negative Y values for the body/head/legs, while the renderer adds a local Y translation of -0.75 after scaling. Without a rendered front/side/rear preview, these numbers are insufficient to prove the feet align with the hitbox. Renderer translation remains unchanged.
+
+### Design decisions for the next model pass
+
+1. Replace the mask's box-like read with a deliberately shaped low-poly silhouette; use geometry for the outer contour and a restrained texture for face details.
+2. Rebuild each horn as a continuous-looking taper with a small number of purposeful angled segments, not a staircase of same-direction blocks.
+3. Keep the dark body compact and visually subordinate to the mask.
+4. Reshape the cloak's silhouette with separate, named upper and lower pieces; keep it visual-only and do not enlarge the collision box.
+5. Preserve the existing bone names used by animation unless a corresponding animation update is made in the same isolated change.
+6. Before changing UVs, inspect the actual PNG dimensions and palette and produce a UV/texture preview. Do not assume that the declared 128 × 128 model texture is itself proof of a correct texture.
+
+### Review sources checked in this pass
+
+- Team Cherry describes Hollow Knight's presentation as simple and near-monotone, with traditional 2D animation. This supports prioritizing a strong readable silhouette and restrained palette rather than adding many tiny 3D details: https://www.teamcherry.com.au/blog/introducing-hollow-knight
+- Microsoft's Blockbench introduction explains that named bones organize model parts and form the basis of animation, and that UV mapping determines how texture pixels wrap onto geometry: https://learn.microsoft.com/en-us/minecraft/creator/documents/blockbench
+- Blockbench's Minecraft style guide recommends defining the overall shape with the model, avoiding stair-step approximations of curves, and preserving UV pixel ratios: https://blockbench.net/wiki/guides/minecraft-style-guide/
+- GeckoLib 4 documents the separate resource paths for geo model, texture, and animation files: https://github.com/bernie-g/geckolib/wiki/Geo-Models-%28Geckolib4%29
+
+These are design and workflow references. No copyrighted Hollow Knight art or game texture has been copied into the project.
