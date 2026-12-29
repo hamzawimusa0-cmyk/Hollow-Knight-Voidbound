@@ -1,0 +1,49 @@
+# Knight model UV and animation audit
+
+Audit target: `work/knight-model-redesign` at commit `317128e4b7f3f578cadf0f48acf7e0833414b38e`.
+
+## Geometry facts
+
+- Geometry identifier: `geometry.voidbound.knight`
+- Atlas declaration: 128 x 128
+- Bones: 13
+- Cuboids: 46
+- Current model renderer references `textures/entity/knight.png`, not the new reference sheet.
+
+## Shared UV regions
+
+The following cuboids intentionally reuse UV origins in the current geometry:
+
+| UV origin | Cuboids | Interpretation |
+|---|---:|---|
+| (64, 0) | 4 | First two segments of both horns |
+| (64, 12) | 4 | Middle segments of both horns |
+| (64, 24) | 2 | Horn tips |
+| (36, 60) | 4 | Four upper-cloak panels |
+| (36, 76) | 5 | Five mid-cloak panels |
+| (36, 96) | 5 | Five lower-cloak panels |
+
+This reuse can be intentional texture tiling/mirroring. Do not automatically assign unique UV islands to these pieces: first decide whether the intended visual is repeated cloth/horn texture or individually varying detail.
+
+## Texture remapping implications
+
+- Both horn sides currently share the same UV patches. This is suitable for symmetric artwork but cannot show left/right-specific markings.
+- Cloak panels reuse the same patch within each tier. A cleaned atlas can preserve that behavior by keeping one repeatable patch per tier.
+- The face/head UVs occupy the top-left region, while Nail UVs occupy the far-right region of the existing 128 x 128 atlas.
+- The new 1024 x 1024 reference sheet must be repacked into a clean atlas; it is not a drop-in replacement.
+- Keep `KnightGeoModel.java` pointing at `knight.png` until the replacement atlas and geometry have both been validated.
+
+## Existing animation coverage observed
+
+The animation resource contains idle, walk, run, jump, and fall clips. The current audit does not establish that a dedicated attack, landing-stun, or transformation clip exists. Those should be checked and added as separate work after the model/texture pass, not assumed to be present.
+
+## Validation checklist before activating a new texture
+
+- [ ] Clean atlas has transparent background where appropriate.
+- [ ] Mask face and both eye openings are readable at in-game scale.
+- [ ] Horn silhouette is continuous across all five segments on each side.
+- [ ] Body, arms, legs, and three cloak tiers sample only their intended artwork.
+- [ ] Nail samples only Nail pixels.
+- [ ] No labels, preview thumbnails, or background pixels leak into the model.
+- [ ] Geometry UV bounds fit inside the declared atlas dimensions.
+- [ ] Client build succeeds and an in-game render is visually checked.
