@@ -27,10 +27,25 @@ public final class VoidboundClient implements ClientModInitializer {
             new KeyMapping("key.voidbound.toggle_form", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_R, "category.voidbound")
     );
+    // Keep the mode bindings visible/editable in Controls. Their click queues
+    // are drained only; actual mode selection uses direct key-state polling.
+    private static final KeyMapping MODE_NAIL = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_nail", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_1, "category.voidbound")
+    );
+    private static final KeyMapping MODE_SOUL = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_soul", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_2, "category.voidbound")
+    );
+    private static final KeyMapping MODE_DREAM = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_dream", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_3, "category.voidbound")
+    );
+    private static final KeyMapping MODE_FOCUS = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.voidbound.mode_focus", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_4, "category.voidbound")
+    );
 
-    // Number keys are read directly from GLFW while transformed. Registering
-    // duplicate KeyMappings for the vanilla hotbar keys caused inconsistent
-    // click consumption (only some modes were selected).
     private static boolean mode1WasDown;
     private static boolean mode2WasDown;
     private static boolean mode3WasDown;
@@ -80,6 +95,7 @@ public final class VoidboundClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 while (TOGGLE_FORM.consumeClick()) { }
+                drainModeKeyClicks();
                 resetModeKeyStates();
                 return;
             }
@@ -121,9 +137,17 @@ public final class VoidboundClient implements ClientModInitializer {
             mode2WasDown = mode2Down;
             mode3WasDown = mode3Down;
             mode4WasDown = mode4Down;
+            drainModeKeyClicks();
         });
 
         Voidbound.LOGGER.info("Voidbound synchronized Knight renderer initialized.");
+    }
+
+    private static void drainModeKeyClicks() {
+        while (MODE_NAIL.consumeClick()) { }
+        while (MODE_SOUL.consumeClick()) { }
+        while (MODE_DREAM.consumeClick()) { }
+        while (MODE_FOCUS.consumeClick()) { }
     }
 
     private static void resetModeKeyStates() {
