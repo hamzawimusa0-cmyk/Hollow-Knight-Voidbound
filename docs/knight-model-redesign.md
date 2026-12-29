@@ -163,3 +163,15 @@ This is a source-level audit, not a rendered preview. It does not verify UV face
 - Found one rectangle intersection: the `body` UV rectangle (offset `[53, 0]`, estimated bounds `[53, 0]–[66.2, 8.4]`) intersects the `cloak_lower` rectangle (offset `[50, 0]`, estimated bounds `[50, 0]–[67.9, 4.85]`).
 - This is a real coordinate overlap in the atlas, but it is not yet proven to cause a visible defect: both regions may intentionally sample similar dark pixels. Moving either UV without first checking every face's sampled pixels could create a worse texture mismatch. Therefore no UV coordinates or texture pixels were changed in this pass.
 - Next UV task: compare the per-face sampled regions for these two cuboids and decide whether the shared atlas area is intentional. A rendered preview remains necessary to validate face orientation and actual appearance.
+
+
+## Scaled geometry bounds audit — 2026-12-29
+
+This is a source-coordinate calculation from the current 23-cuboid geometry and the current renderer scale. It is not a rendered alignment verdict.
+
+- Raw geometry bounds across all cuboids: X = -6.7..6.7 (13.4 units), Y = -22.7..0 (22.7 units), Z = -3..3 (6 units).
+- Applying renderer scale (0.92, 0.88, 0.92) and 16 model units per block gives approximate visual spans: width 0.7705 blocks, height 1.2485 blocks, depth 0.345 blocks. Renderer translation changes placement, not these spans.
+- Approved collision dimensions remain 0.68 × 1.25 × 0.68 blocks (standing). Thus calculated model height nearly matches collision height, while the full visual X span exceeds collision width by about 0.0905 blocks total. The outer X span is driven by the horns; the head itself is 7.6 units wide before scaling.
+- This is not proof of a collision defect: horns and other decorative geometry may visually extend beyond the collision box. The narrow Z span is also an intentional-looking front-facing model characteristic, but must be checked in the actual rendered side view.
+- Do not change hitbox dimensions or renderer translation from these calculations alone. Next required evidence is a rendered front/side/rear preview with the collision box overlaid, checking feet-to-ground placement and whether horn overhang is visually acceptable.
+- No geometry, texture, renderer, collision, or gameplay source was changed by this audit.
