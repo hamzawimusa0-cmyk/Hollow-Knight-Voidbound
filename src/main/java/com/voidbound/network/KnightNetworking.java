@@ -48,7 +48,7 @@ public final class KnightNetworking {
                 setActive(server, handler.player.getUUID(), false));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (UUID activeId : Set.copyOf(ACTIVE_PLAYERS)) {
+            for (UUID activeId : getActivePlayers()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(activeId);
                 if (player == null || player.isDeadOrDying() || !isHoldingMask(player)) {
                     setActive(server, activeId, false);
