@@ -29,7 +29,8 @@ public abstract class KnightHudMixin {
         ci.cancel();
         int totalWidth = SLOT_WIDTH * 4 + SLOT_GAP * 3;
         int left = (minecraft.getWindow().getGuiScaledWidth() - totalWidth) / 2;
-        int top = minecraft.getWindow().getGuiScaledHeight() - 43;
+        // Keep the custom mode selector above the vanilla health, hunger and hotbar region.
+        int top = minecraft.getWindow().getGuiScaledHeight() - 76;
         int selected = KnightModeState.selected();
 
         for (int i = 0; i < 4; i++) {
@@ -43,7 +44,7 @@ public abstract class KnightHudMixin {
             graphics.fill(x, top, x + 2, top + SLOT_HEIGHT, border);
             graphics.fill(x + SLOT_WIDTH - 2, top, x + SLOT_WIDTH, top + SLOT_HEIGHT, border);
 
-            String label = KnightModeState.label(i);
+            String label = (i + 1) + " " + KnightModeState.label(i);
             int textWidth = minecraft.font.width(label);
             graphics.drawString(minecraft.font, Component.literal(label),
                     x + (SLOT_WIDTH - textWidth) / 2, top + 9,
