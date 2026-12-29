@@ -224,3 +224,16 @@ This section supersedes older "current state" counts above where they conflict. 
 3. Inspect cloak deformation in idle, run, airborne, and landing poses; reduce cumulative nested rotations only if the preview demonstrates over-bending.
 4. Preserve approved player dimensions and renderer placement unless a preview proves a specific alignment fault.
 5. Distinguish build success from visual and in-game acceptance in all future reports.
+
+
+## Cloak articulation balance — 2026-12-29
+
+A targeted animation pass was committed after the nested-rotation audit.
+
+- The cloak hierarchy is nested (`cloak_upper` → `cloak_mid` → `cloak_lower`). Previously, corresponding X rotations accumulated to approximately 2.35 times the upper-bone keyframe.
+- The seven animation states now distribute the original upper-segment target angle across the chain at 60% / 27% / 13%, respectively. This preserves the former upper keyframe as the intended approximate end-segment total, rather than amplifying it by 2.35×.
+- The same proportional correction was applied consistently to idle, walk, run, jump, fall, land, and airborne tracks wherever a cloak rotation existed.
+- No geometry, UV, texture, renderer transform, hitbox, or gameplay code was changed.
+- This is a source-level correction to cumulative angle math. Its visual quality still needs front/side/rear rendered checks and an in-game run/fall test; do not call the cloak animation final before that review.
+
+Commit: `bc13f69d5e80178aa7c978cb11c9adadb7726835`.
