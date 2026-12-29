@@ -27,22 +27,6 @@ public final class VoidboundClient implements ClientModInitializer {
             new KeyMapping("key.voidbound.toggle_form", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_R, "category.voidbound")
     );
-    private static final KeyMapping MODE_NAIL = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_nail", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_1, "category.voidbound")
-    );
-    private static final KeyMapping MODE_SOUL = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_soul", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_2, "category.voidbound")
-    );
-    private static final KeyMapping MODE_DREAM = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_dream", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_3, "category.voidbound")
-    );
-    private static final KeyMapping MODE_FOCUS = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.voidbound.mode_focus", InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_4, "category.voidbound")
-    );
 
     @Override
     public void onInitializeClient() {
@@ -84,13 +68,28 @@ public final class VoidboundClient implements ClientModInitializer {
             }
         });
 
+        // Runs before vanilla handles key presses. While transformed, the hotbar keys
+        // select modes, and keys that would move items are swallowed.
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            if (client.player == null
+                    || !KnightClientState.isActive(client.player.getUUID())) {
+                return;
+            }
+
+            KeyMapping[] slots = client.options.keyHotbarSlots;
+            for (int slot = 0; slot < slots.length; slot++) {
+                while (slots[slot].consumeClick()) {
+                    KnightModeState.select(slot); // ignores slots outside the four modes
+                }
+            }
+            while (client.options.keyDrop.consumeClick()) { }
+            while (client.options.keySwapOffhand.consumeClick()) { }
+            while (client.options.keyPickItem.consumeClick()) { }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
                 while (TOGGLE_FORM.consumeClick()) { }
-                while (MODE_NAIL.consumeClick()) { }
-                while (MODE_SOUL.consumeClick()) { }
-                while (MODE_DREAM.consumeClick()) { }
-                while (MODE_FOCUS.consumeClick()) { }
                 return;
             }
 
@@ -112,18 +111,6 @@ public final class VoidboundClient implements ClientModInitializer {
                 }
 
                 ClientPlayNetworking.send(new KnightFormRequestPayload(!knightActive));
-            }
-
-            if (knightActive) {
-                while (MODE_NAIL.consumeClick()) KnightModeState.select(KnightModeState.NAIL);
-                while (MODE_SOUL.consumeClick()) KnightModeState.select(KnightModeState.SOUL);
-                while (MODE_DREAM.consumeClick()) KnightModeState.select(KnightModeState.DREAM_NAIL);
-                while (MODE_FOCUS.consumeClick()) KnightModeState.select(KnightModeState.FOCUS);
-            } else {
-                while (MODE_NAIL.consumeClick()) { }
-                while (MODE_SOUL.consumeClick()) { }
-                while (MODE_DREAM.consumeClick()) { }
-                while (MODE_FOCUS.consumeClick()) { }
             }
         });
 
