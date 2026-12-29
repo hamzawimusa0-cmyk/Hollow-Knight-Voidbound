@@ -155,3 +155,11 @@ This pass re-read the exact geometry, animation, model-loader, and texture files
 ### Remaining visual gate
 
 This is a source-level audit, not a rendered preview. It does not verify UV face orientation, texture seams, the mask's actual silhouette from side/rear, cloak panel gaps, or foot-to-ground alignment. The next valid step is still a preview rendered from these exact project files, followed by a visual decision. No geometry, texture, renderer transform, hitbox, or gameplay code was changed in this audit.
+
+## UV overlap check — 2026-12-29
+
+- Retrieved and decoded the exact current 128 × 128 PNG from the work branch. The image contains a compact palette of off-white, navy/blue, and near-black pixels, with most of the sheet occupied by the near-black base color.
+- Recomputed the standard cuboid UV rectangle bounds for all 23 cuboids. No UV rectangle extends beyond the 128 × 128 texture.
+- Found one rectangle intersection: the `body` UV rectangle (offset `[53, 0]`, estimated bounds `[53, 0]–[66.2, 8.4]`) intersects the `cloak_lower` rectangle (offset `[50, 0]`, estimated bounds `[50, 0]–[67.9, 4.85]`).
+- This is a real coordinate overlap in the atlas, but it is not yet proven to cause a visible defect: both regions may intentionally sample similar dark pixels. Moving either UV without first checking every face's sampled pixels could create a worse texture mismatch. Therefore no UV coordinates or texture pixels were changed in this pass.
+- Next UV task: compare the per-face sampled regions for these two cuboids and decide whether the shared atlas area is intentional. A rendered preview remains necessary to validate face orientation and actual appearance.
