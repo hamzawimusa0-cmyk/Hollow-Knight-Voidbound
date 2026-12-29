@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerElytraMixin {
-    @Inject(method = "checkFallFlying", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)
     private void voidbound$denyElytraStart(CallbackInfoReturnable<Boolean> cir) {
         Player player = (Player) (Object) this;
         if (KnightFormState.isActive(player.getUUID())) {
