@@ -72,15 +72,15 @@ public final class VoidboundClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) {
-                if (KnightClientState.isActive(client.player.getUUID())
-                    && client.screen instanceof InventoryScreen) {
-                client.setScreen(null);
-            }
-
-            while (TOGGLE_FORM.consumeClick()) {
+                while (TOGGLE_FORM.consumeClick()) {
                     // Discard key presses while no world is active.
                 }
                 return;
+            }
+
+            if (KnightClientState.isActive(client.player.getUUID())
+                    && client.screen instanceof InventoryScreen) {
+                client.setScreen(null);
             }
 
             while (TOGGLE_FORM.consumeClick()) {
