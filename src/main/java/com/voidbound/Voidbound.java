@@ -14,10 +14,7 @@ public final class Voidbound implements ModInitializer {
     public void onInitialize() {
         VoidboundItems.register();
         KnightNetworking.register();
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            KnightLandingState.trackLandings(server);
-            KnightLandingState.tick(server);
-        });
+        ServerTickEvents.END_SERVER_TICK.register(KnightLandingState::trackLandings);
 
         LOGGER.info("Hollow Knight: Voidbound is initializing.");
     }
