@@ -248,3 +248,22 @@ Commit: `bc13f69d5e80178aa7c978cb11c9adadb7726835`.
 - This is an animation-resource update and still requires a rendered preview/in-game check to confirm the Nail does not intersect the cloak or look detached.
 
 Commit: `2d55269f128f094b50f762df39295bc7f848ece9`.
+
+
+## Animation-to-geometry binding audit — 2026-12-30
+
+This pass parsed the current geometry and animation JSON files on `work/knight-model-redesign` and compared every animation bone target against the geometry bone names.
+
+Verified source facts:
+- Geometry: 13 bones and 52 cubes; declared texture dimensions remain 128 × 128.
+- Animation file: 7 clips (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `airborne`).
+- Every bone referenced by the seven clips exists in the geometry. There are no missing animation-bone targets.
+- `root`, `left_horn`, and `right_horn` are not directly animated by the current clips. This is not automatically a defect: the horns can remain fixed child geometry while the head moves.
+
+Important limitation:
+- This is a structural JSON compatibility check only. It does not prove that the cloak wraps around the Knight correctly, that its panels move naturally, or that the model renders correctly in Minecraft.
+- The atlas replacement remains blocked on isolating the artwork from the opaque reference sheet and preparing a matching UV remap. Do not change the geometry texture dimensions until that work is complete.
+
+Files inspected:
+- `src/main/resources/assets/voidbound/geo/knight.geo.json` (blob `93618a6a6eaafced8960cefeaee795b29a168e74`)
+- `src/main/resources/assets/voidbound/animations/knight.animation.json` (blob `66d93afdb30407e74cd880dcaa3164337de96fee`)
