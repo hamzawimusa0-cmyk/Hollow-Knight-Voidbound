@@ -2,6 +2,9 @@ package com.voidbound;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import com.voidbound.network.KnightHeavyLandingPayload;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import java.util.Map;
 import java.util.UUID;
@@ -26,6 +29,12 @@ public final class KnightLandingState {
         if (STUNNED_PLAYERS.putIfAbsent(id, STUN_DURATION_TICKS) == null) {
             player.setSprinting(false);
             player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
+            if (player.getServer() != null) {
+                KnightHeavyLandingPayload payload = new KnightHeavyLandingPayload(id.toString());
+                for (ServerPlayer viewer : PlayerLookup.all(player.serverLevel())) {
+                    ServerPlayNetworking.send(viewer, payload);
+                }
+            }
         }
         MAX_FALL_DISTANCE.remove(id);
     }
