@@ -164,3 +164,29 @@ The six side-return cuboids added in commit `6ba3f0fcd72a38ada25abe1ba4276e0809c
 Treat the six cuboids as a topology experiment only. Do not call the cloak wrapped or complete. Before another live geometry change, render front/side/rear views with the actual 128×128 production atlas and inspect seams, arm clearance, and the lower silhouette. A true wrap should show a continuous garment turning forward around both sides of the torso, not merely two thin strips at the far outer edges.
 
 Status: source-level audit. No in-game render or runtime clipping test was available during this pass.
+
+
+## Production atlas and renderer recheck — 2026-12-30
+
+Files re-opened at branch head `4b742a6433d38304da0670afed7b5694f118c3c0`:
+
+- Geometry: `src/main/resources/assets/voidbound/geo/knight.geo.json` (blob `93618a6a6eaafced8960cefeaee795b29a168e74`).
+- Texture: `src/main/resources/assets/voidbound/textures/entity/knight.png` (blob `f4f482c1826eb92d97f0bab7a604577c613f06c4`), base64-decoded successfully and visually inspected as a 128×128 atlas.
+- Renderer: `src/client/java/com/voidbound/client/model/KnightGeoModel.java` (blob `000a9ef4494865cec38c0bb61e45de7a7879562d`).
+
+### Atlas observation
+
+The production atlas contains dark navy cloak strips with narrow linear/segmented details in the cloak UV area. Reusing a tier's UV origin for the side-return cuboids therefore repeats the existing cloak artwork; it does not provide a separately authored side-facing pattern. This may be acceptable for intentional cloth tiling, but the side faces can display an unexpected orientation or stretched section depending on the cuboid face UV projection. Source inspection alone cannot settle that.
+
+### Renderer observation
+
+The live GeoModel still points to `textures/entity/knight.png`, `geo/knight.geo.json`, and `animations/knight.animation.json`. There is no alternate preview texture or renderer override active in this class. The atlas inspected is therefore the actual configured production texture, not the 1024×1024 reference sheet.
+
+### Gate before editing UVs or adding more cloak pieces
+
+- Generate an actual front/side/rear render from this exact geometry and atlas (or open the files in a compatible model editor).
+- Check whether the side-return UVs rotate/stretch the navy linework and whether the seam at Z=0.9/0.95 is visible.
+- Check whether the side pieces overlap the torso or arms during idle and walking.
+- Only then decide whether to retain tiled UVs, rotate/mirror their mapping, or create dedicated side-return UV islands.
+
+Status: production atlas visually inspected; renderer references verified; no 3D render or in-game runtime validation performed in this pass. No live geometry, texture, or renderer code changed.
