@@ -31,7 +31,7 @@ public final class KnightLandingState {
             player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
             if (player.getServer() != null) {
                 KnightHeavyLandingPayload payload = new KnightHeavyLandingPayload(id.toString());
-                for (ServerPlayer viewer : PlayerLookup.all(player.serverLevel())) {
+                for (ServerPlayer viewer : PlayerLookup.all(player.getServer())) {
                     ServerPlayNetworking.send(viewer, payload);
                 }
             }
