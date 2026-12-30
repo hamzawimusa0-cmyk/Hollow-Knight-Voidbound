@@ -97,3 +97,24 @@ This pass re-opened the current branch files rather than relying on the earlier 
 5. Render front, side, and rear previews and inspect UV seams before changing the live `knight.png` reference.
 
 Status: source inspection only. No production texture, geometry, or renderer file was changed by this review.
+
+
+## Cloak extraction quality gate — 2026-12-30
+
+The currently committed `docs/previews/voidbound-cloak-grabcut-preview.png` was re-opened against the 1024 × 1024 reference sheet. It is not production-ready:
+
+- The lower edge still includes visible grey poster/background pixels.
+- The triangular negative space is not cleanly transparent throughout; background texture remains in parts of the opening.
+- Several isolated light fragments remain along the lower silhouette.
+- The preview is a flattened inspection image, not a transparent production texture, and must not be copied into the live atlas.
+
+### Required acceptance checks before calling the cloak finished
+
+1. The extracted asset must retain alpha transparency, not a checkerboard baked into the pixels.
+2. The triangular opening must be fully transparent, including narrow gaps near its tip.
+3. No grey poster texture, labels, or border pixels may remain attached to the navy silhouette.
+4. Inspect the left and right outer edges at native pixel scale; do not erase genuine blue cloak pixels to remove noise.
+5. Export a transparent source asset separately from any checkerboard preview.
+6. Only after those checks, map the cloak panels to the existing upper/mid/lower cloak bones and inspect front, side, and rear renders.
+
+Status: the existing preview fails checks 2–4. The cloak remains an experimental extraction, not a completed asset.
