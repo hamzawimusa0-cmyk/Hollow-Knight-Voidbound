@@ -62,3 +62,18 @@ Correction to the earlier audit: a dedicated `land` clip is already present, so 
 - [ ] No labels, preview thumbnails, or background pixels leak into the model.
 - [ ] Geometry UV bounds fit inside the declared atlas dimensions.
 - [ ] Client build succeeds and an in-game render is visually checked.
+
+
+## Landing-stun runtime audit
+
+The current `KnightAnimatable.updateFrom` detects a landing by comparing the previous and current `onGround()` state, and plays `LAND` when the recorded fall distance reaches 7 blocks. It keeps the LAND animation selected for 6 player ticks (matching the 0.3-second clip at 20 TPS).
+
+However, this is animation-only at present:
+
+- No server-side landing-stun state or remaining-tick counter was found in the movement mixin or networking state.
+- No player movement/travel hook currently suppresses horizontal movement during the recovery window.
+- Therefore, the existing clip does not yet guarantee that the Knight remains briefly unable to move after a heavy landing.
+- The client animation tracker uses its own `wasOnGround` and `airborneFallDistance` fields. It is not authoritative and must not be used as the gameplay lock.
+
+Implementation direction for the next gameplay pass: detect the heavy landing on the server before vanilla resets the fall-distance value (a suitable landing/fall-damage callback is the place to verify), create a short per-player stun timer, synchronize only the visual state if needed, and enforce the movement lock server-side. Preserve vertical/normal physics and ensure the timer cannot retrigger every tick while grounded. Do not treat this audit note as an implemented mechanic.
+
