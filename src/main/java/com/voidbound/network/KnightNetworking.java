@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -25,7 +26,9 @@ public final class KnightNetworking {
         // Knight abilities replace ordinary held-item actions. Reject use on both hands
         // at the server interaction boundary, not only by hiding the item renderer.
         UseItemCallback.EVENT.register((player, world, hand) ->
-                KnightFormState.isActive(player.getUUID()) ? InteractionResult.FAIL : InteractionResult.PASS);
+                KnightFormState.isActive(player.getUUID())
+                        ? InteractionResultHolder.fail(player.getItemInHand(hand))
+                        : InteractionResultHolder.pass(player.getItemInHand(hand)));
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) ->
                 KnightFormState.isActive(player.getUUID()) ? InteractionResult.FAIL : InteractionResult.PASS);
 
