@@ -73,3 +73,27 @@ The earlier note claiming that landing recovery was animation-only was stale. In
 - `KnightAnimatable.updateFrom` independently detects the landing client-side and selects the one-second LAND clip for 20 ticks.
 
 This is a code-path audit, not an in-game verification. Remaining runtime checks: confirm that the player is visibly held in place for the intended interval, that gravity/ground contact remains stable, and that movement resumes immediately when the timer expires. Also verify that the client and server agree on the landing threshold under multiplayer latency.
+
+
+## Follow-up geometry inspection — 2026-12-30
+
+This pass re-opened the current branch files rather than relying on the earlier notes.
+
+### Confirmed current model limitations
+
+- `KnightGeoModel.java` still resolves `textures/entity/knight.png`; the reference sheet is not being used as the live model texture.
+- The live atlas is still 128 × 128. The 1024 × 1024 reference is a presentation sheet containing labels, previews, and background, so it cannot replace the atlas directly.
+- The head's main volume is still a single 8.2 × 6.1 × 5.4 cuboid. Two thin overlay cuboids are attached to the same head bone; this is still a box-led mask silhouette.
+- Each horn is still built from five stepped cuboids per side. This confirms the stair-step silhouette called out in the earlier review.
+- The cloak remains split across upper, middle, and lower bones, but its panels are rectangular cuboids with repeated UV patches.
+- The current texture file hash remains `f4f482c1826eb92d97f0bab7a604577c613f06c4`; no production atlas replacement occurred in this pass.
+
+### Next geometry/atlas gate
+
+1. Extract and clean the mask face artwork and the two horn shapes as separate transparent assets from the reference sheet.
+2. Build a new atlas with only the actual Knight artwork—no labels, background, poster texture, or preview render.
+3. Reshape the head and horn geometry together with the UV remap; do not alter only one side of that pair.
+4. Keep the established bone names unless the corresponding animation references are updated in the same change.
+5. Render front, side, and rear previews and inspect UV seams before changing the live `knight.png` reference.
+
+Status: source inspection only. No production texture, geometry, or renderer file was changed by this review.
