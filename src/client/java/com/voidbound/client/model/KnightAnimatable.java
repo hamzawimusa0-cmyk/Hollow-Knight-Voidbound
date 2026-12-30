@@ -68,7 +68,7 @@ public final class KnightAnimatable implements GeoAnimatable {
             }
             this.airborneFallDistance = 0.0F;
         } else if (this.currentAnimation == LAND) {
-            if (player.tickCount - this.transitionTick >= 6) {
+            if (player.tickCount - this.transitionTick >= 8) {
                 this.currentAnimation = moving
                         ? (player.isSprinting() ? RUN : WALK) : IDLE;
             }
