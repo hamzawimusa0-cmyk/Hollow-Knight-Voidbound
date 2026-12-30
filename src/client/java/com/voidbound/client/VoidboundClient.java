@@ -36,6 +36,11 @@ public final class VoidboundClient implements ClientModInitializer {
                         UUID playerId = UUID.fromString(payload.playerId());
                         KnightClientState.setActive(playerId, payload.active());
                         KnightFormState.setActive(playerId, payload.active());
+                        if (payload.active() && context.client().player != null
+                                && context.client().player.getUUID().equals(playerId)) {
+                            // Stop client-predicted use already in progress, especially offhand items.
+                            context.client().player.stopUsingItem();
+                        }
                         if (context.client().level != null) {
                             context.client().level.players().stream()
                                     .filter(player -> player.getUUID().equals(playerId))
