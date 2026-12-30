@@ -31,8 +31,8 @@ The successful GitHub Actions build confirms dependency resolution and compilati
 - Crouching collision height: `1.0F`.
 - Transformed eye height: `1.05F`.
 - These values were approved and must not be changed as a shortcut for visual alignment.
-- The renderer currently applies scale `(0.92, 0.88, 0.92)` and local translation `(0.0, -0.75, 0.4)`.
-- Do not make further vertical-offset changes without reliable front/side visual evidence. The reported model-to-hitbox alignment remains a visual validation item.
+- The renderer source currently applies scale `(1.08, 0.85, 0.92)`, then translations `(-0.5, -0.51, -0.5)` and `(0.0, 1.71, 0.0)` in `KnightRenderLayer.java`. These are source values, not proof of in-game visual alignment.
+- Do not make further vertical-offset changes without reliable front/side visual evidence. The model-to-hitbox alignment remains a visual validation item.
 
 ## Planned non-combat presentation states
 
