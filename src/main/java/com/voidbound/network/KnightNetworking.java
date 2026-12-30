@@ -4,6 +4,9 @@ import com.voidbound.KnightFormState;
 import com.voidbound.KnightLandingState;
 import com.voidbound.VoidboundItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.util.ActionResult;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -19,6 +22,13 @@ public final class KnightNetworking {
     }
 
     public static void register() {
+        // Knight abilities replace ordinary held-item actions. Reject use on both hands
+        // at the server interaction boundary, not only by hiding the item renderer.
+        UseItemCallback.EVENT.register((player, world, hand) ->
+                KnightFormState.isActive(player.getUUID()) ? ActionResult.FAIL : ActionResult.PASS);
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) ->
+                KnightFormState.isActive(player.getUUID()) ? ActionResult.FAIL : ActionResult.PASS);
+
         PayloadTypeRegistry.playC2S().register(KnightFormRequestPayload.TYPE, KnightFormRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(KnightFormStatePayload.TYPE, KnightFormStatePayload.CODEC);
 
@@ -55,6 +65,7 @@ public final class KnightNetworking {
         ServerTickEvents.START_SERVER_TICK.register(KnightLandingState::tick);
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            KnightLandingState.trackLandings(server);
             // Once transformed, the form is independent of the selected hotbar slot.
             // Switching 1-4 must never silently cancel the form or make R unusable.
             for (UUID activeId : getActivePlayers()) {
