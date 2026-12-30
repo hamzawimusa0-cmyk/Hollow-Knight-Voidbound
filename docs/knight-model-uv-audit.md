@@ -217,3 +217,26 @@ The live geometry has 8 upper, 9 middle, and 9 lower cloak cuboids. The two adde
 The three cloak bones are nested (`cloak_mid` under `cloak_upper`, `cloak_lower` under `cloak_mid`). Therefore the side-return strips inherit the parent tier motion as well as their own tier's motion. A static coordinate check cannot establish whether they stay joined during walk, jump, fall, and landing.
 
 A repository search for Blockbench project files / renderer preview assets did not find a `.bbmodel` or dedicated model-preview setup in the indexed repository. No 3D render or in-game screenshot was produced in this pass. Do not call the cloak finished until front, side, and rear views are checked in a renderer that supports the actual geometry hierarchy, cube UVs, production atlas, and animation transforms.
+
+## Nested cloak animation transform audit — 2026-12-30
+
+Re-opened the live geometry and animation resources on `work/knight-model-redesign`.
+
+- Geometry blob: `93618a6a6eaafced8960cefeaee795b29a168e74`
+- Animation blob: `66d93afdb30407e74cd880dcaa3164337de96fee`
+- The geometry defines `cloak_upper` under `root`, `cloak_mid` under `cloak_upper`, and `cloak_lower` under `cloak_mid`.
+- All three bones have direct rotation channels in idle, walk, run, jump, fall, land, and airborne. No missing bone names were found in those animation references.
+
+### Why a static wrap check is insufficient
+
+Because the hierarchy is nested, the middle tier inherits the upper tier's transform, and the lower tier inherits both upper and middle transforms, in addition to its own keyed rotation. For example, in the walk clip the keyed Z rotations at the first key are upper = 0°, middle = +2°, lower = -2.8°; at the middle key they are upper = 0°, middle = -2°, lower = +2.8°. The run clip uses larger keyed Z values: middle = +3.2° and lower = -4.2° at its first key. These are local channel values, not the final world-space orientation of the lower tier.
+
+The side-return cuboids belong to the same tier bones as the rear panels. They therefore inherit these same nested transforms. This is a concrete reason to test the side-return/rear-panel join and arm clearance across animation frames, rather than approving the wrap from undeformed coordinates alone.
+
+### Current decision
+
+- No animation keys or geometry were changed in this audit.
+- Do not flatten the hierarchy or reduce rotations based only on these values; that could damage the intended cloth follow-through.
+- Next validation should sample the actual hierarchy at keyframes and between keyframes, using the production atlas, and inspect front, side, and rear views. If a seam or collision appears, adjust the affected tier geometry/pivots or its local motion as one coordinated change.
+
+Status: source-level hierarchy and animation audit only. No textured 3D preview or in-game animation test has been performed.
