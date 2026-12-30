@@ -146,3 +146,21 @@ The finished cloak must read as one continuous garment wrapping around the Knigh
 Do not mark the cloak geometry complete based on the current three rear-panel bones. During the next geometry pass, add or reshape side-return geometry and update its UVs from the cleaned transparent cloak asset. Keep the existing cloak bone names where possible so animation bindings remain stable; if additional bones are needed, update and audit all animation references together.
 
 Status: source geometry audit only. No live geometry, texture, or animation was modified in this review. The current cloak still fails the full wrap-around acceptance check.
+
+
+## Side-return prototype review — 2026-12-30
+
+The six side-return cuboids added in commit `6ba3f0fcd72a38ada25abe1ba4276e0809c3e962` were re-inspected against the live geometry and atlas.
+
+### Findings
+
+- The new cuboids extend from Z=-0.55 to Z=0.95, while the main rear panels begin at Z=0.9. This gives only 0.05 model-pixel depth overlap at the rear-panel edge. The connection is therefore extremely narrow and may show a seam or separate visually after rotation.
+- Their X positions remain near the outer cloak edges (approximately X=±3.05 to ±3.73), while the torso spans only X=-1.65..1.65. They create outer side strips, not a continuous side wall that wraps close around the torso.
+- Each new cuboid reuses the same UV origin as its tier's broad rear panels: (36,60), (36,76), or (36,96). This may be intentional tiling, but it means the side faces are not yet independently mapped to a dedicated side-return region. UV stretching/texture repetition must be checked in a renderer.
+- Existing bone names and animation references remain unchanged; this preserves current animation bindings, but does not prove the new strips avoid arm clipping.
+
+### Decision
+
+Treat the six cuboids as a topology experiment only. Do not call the cloak wrapped or complete. Before another live geometry change, render front/side/rear views with the actual 128×128 production atlas and inspect seams, arm clearance, and the lower silhouette. A true wrap should show a continuous garment turning forward around both sides of the torso, not merely two thin strips at the far outer edges.
+
+Status: source-level audit. No in-game render or runtime clipping test was available during this pass.
