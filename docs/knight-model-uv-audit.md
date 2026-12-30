@@ -25,6 +25,10 @@ The following cuboids intentionally reuse UV origins in the current geometry:
 
 This reuse can be intentional texture tiling/mirroring. Do not automatically assign unique UV islands to these pieces: first decide whether the intended visual is repeated cloth/horn texture or individually varying detail.
 
+## Render scale and collision alignment
+
+The current geometry's full cube bounds are X=-5.05..5.05 and Y=-23.55..0 (10.1 x 23.55 model pixels). With the renderer's previous X/Y scales (0.92 / 0.88), the approximate rendered bounds were 0.58 blocks wide and 1.30 blocks tall. The renderer scale is now adjusted to X=1.08 and Y=0.85, giving approximately 0.68 blocks wide and 1.25 blocks tall (using 16 model pixels per block). Z remains 0.92. This aligns the overall rendered silhouette with the approved collision dimensions; it still requires an in-game visual check for placement and animation.
+
 ## Texture remapping implications
 
 - Both horn sides currently share the same UV patches. This is suitable for symmetric artwork but cannot show left/right-specific markings.
