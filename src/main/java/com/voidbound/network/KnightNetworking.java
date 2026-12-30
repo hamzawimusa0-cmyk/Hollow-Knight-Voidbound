@@ -1,6 +1,7 @@
 package com.voidbound.network;
 
 import com.voidbound.KnightFormState;
+import com.voidbound.KnightLandingState;
 import com.voidbound.VoidboundItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -44,8 +45,14 @@ public final class KnightNetworking {
             }
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                setActive(server, handler.player.getUUID(), false));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            KnightLandingState.clear(handler.player.getUUID());
+            setActive(server, handler.player.getUUID(), false);
+        });
+
+        // Tick recovery at the beginning of the next server tick, so the
+        // landing tick itself does not consume one of the eight recovery ticks.
+        ServerTickEvents.START_SERVER_TICK.register(KnightLandingState::tick);
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // Once transformed, the form is independent of the selected hotbar slot.
@@ -53,6 +60,7 @@ public final class KnightNetworking {
             for (UUID activeId : getActivePlayers()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(activeId);
                 if (player == null || player.isDeadOrDying()) {
+                    KnightLandingState.clear(activeId);
                     setActive(server, activeId, false);
                 }
             }
@@ -83,6 +91,8 @@ public final class KnightNetworking {
             if (active) {
                 // End an Elytra glide immediately when the Knight form activates.
                 changedPlayer.stopFallFlying();
+            } else {
+                KnightLandingState.clear(playerId);
             }
         }
 

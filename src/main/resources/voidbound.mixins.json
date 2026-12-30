@@ -6,6 +6,7 @@
     "PlayerDimensionsMixin",
     "PlayerEyeHeightMixin",
     "KnightMovementMixin",
+    "KnightLandingMixin",
     "PlayerElytraMixin"
   ],
   "injectors": {
