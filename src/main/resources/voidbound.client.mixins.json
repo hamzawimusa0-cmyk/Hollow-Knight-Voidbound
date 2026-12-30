@@ -10,8 +10,7 @@
     "KnightInventoryScreenMixin",
     "KnightMouseScrollMixin",
     "KnightFirstPersonItemMixin",
-    "KnightThirdPersonItemMixin",
-    "KnightDisableHeldItemUseMixin"
+    "KnightThirdPersonItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
