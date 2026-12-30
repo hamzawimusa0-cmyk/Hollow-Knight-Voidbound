@@ -118,3 +118,31 @@ The currently committed `docs/previews/voidbound-cloak-grabcut-preview.png` was 
 6. Only after those checks, map the cloak panels to the existing upper/mid/lower cloak bones and inspect front, side, and rear renders.
 
 Status: the existing preview fails checks 2–4. The cloak remains an experimental extraction, not a completed asset.
+
+
+## Cloak wrap-around geometry audit — 2026-12-30
+
+The current `knight.geo.json` was inspected again with the wrap-around requirement in mind.
+
+### What the current geometry actually provides
+
+- The upper, middle, and lower cloak panels are built as repeated rectangular cuboids.
+- Their main panel depth occupies the rear side of the body (positive Z in the current model coordinates).
+- The narrow outer strips are also positioned behind/along the rear panel edges; they do not yet establish a clearly modeled front-side return around the torso.
+- Therefore the current geometry supports a layered rear cloak silhouette, but it does **not** prove the full enveloping, side-wrapping silhouette shown by the small Knight reference render.
+
+### Required shape target
+
+The finished cloak must read as one continuous garment wrapping around the Knight:
+
+1. A broad rear mantle behind the body.
+2. Visible left and right side returns that curve/angle forward around the torso rather than ending as flat rear flaps.
+3. A flared lower silhouette with separated layered tips, preserving the reference's deep navy pixel-art pattern.
+4. Enough clearance for arm swing and leg movement; no clipping through the body during idle, walk, jump, and landing.
+5. Front, side, and rear inspection renders must all show the same coherent garment.
+
+### Implementation decision
+
+Do not mark the cloak geometry complete based on the current three rear-panel bones. During the next geometry pass, add or reshape side-return geometry and update its UVs from the cleaned transparent cloak asset. Keep the existing cloak bone names where possible so animation bindings remain stable; if additional bones are needed, update and audit all animation references together.
+
+Status: source geometry audit only. No live geometry, texture, or animation was modified in this review. The current cloak still fails the full wrap-around acceptance check.
