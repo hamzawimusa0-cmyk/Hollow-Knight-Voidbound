@@ -62,8 +62,10 @@ public final class KnightRenderLayer extends GeoObjectVanillaRenderLayer<
         animatable.updateFrom(player);
         animatable.setLookAngles(netHeadYaw, headPitch);
         poseStack.pushPose();
-        // Match the measured 10.1 x 23.55 x 5.4 model-unit bounds to the 0.68 x 1.25 x 0.68 block Knight collision box.
-        poseStack.scale(1.08f, 0.85f, 2.015f);
+        // Preserve the model's authored proportions: the collision box may be
+        // deeper than the visible character, so do not stretch the Knight in Z
+        // merely to fill the entire hitbox depth.
+        poseStack.scale(1.08f, 0.85f, 1.08f);
         renderer.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
         poseStack.popPose();
     }
