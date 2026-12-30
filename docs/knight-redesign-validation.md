@@ -31,4 +31,4 @@ The workflow produced artifact `voidbound-fabric-1.21.1` (2,672,386 bytes). This
 
 ## Next model milestone
 
-Prepare a clean 128 x 128 atlas from the source artwork, then update and inspect the geometry UV mapping and client texture reference together. Only after a visual render check should the replacement texture be considered integrated.
+Prepare a clean 1024 x 1024 production atlas from the source artwork, then update and inspect the geometry UV mapping and client texture reference together. Keep the current 128 x 128 geometry declaration until that complete replacement is ready. Only after a visual render check should the replacement texture be considered integrated.

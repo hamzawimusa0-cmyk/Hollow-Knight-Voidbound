@@ -30,7 +30,7 @@ This reuse can be intentional texture tiling/mirroring. Do not automatically ass
 - Both horn sides currently share the same UV patches. This is suitable for symmetric artwork but cannot show left/right-specific markings.
 - Cloak panels reuse the same patch within each tier. A cleaned atlas can preserve that behavior by keeping one repeatable patch per tier.
 - The face/head UVs occupy the top-left region, while Nail UVs occupy the far-right region of the existing 128 x 128 atlas.
-- The new 1024 x 1024 reference sheet must be repacked into a clean atlas; it is not a drop-in replacement.
+- The approved production atlas target is 1024 x 1024. The 1024 x 1024 reference sheet must be repacked into a clean atlas; it is not a drop-in replacement.
 - Keep `KnightGeoModel.java` pointing at `knight.png` until the replacement atlas and geometry have both been validated.
 
 ## Existing animation coverage observed

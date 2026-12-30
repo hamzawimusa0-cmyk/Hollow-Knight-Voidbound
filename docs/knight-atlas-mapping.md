@@ -5,7 +5,8 @@
 - Source: `src/main/resources/assets/voidbound/textures/entity/1798575007790.png`
 - Source dimensions: 1024 x 1024
 - Current model texture: `textures/entity/knight.png`
-- Current geometry atlas dimensions: 128 x 128
+- Approved production atlas target: 1024 x 1024
+- Current geometry atlas dimensions: 128 x 128 (must remain unchanged until the replacement atlas and UV remap are ready)
 - The source image is a reference/layout sheet, not a production-ready UV atlas. It contains preview art and embedded labels; do not bind it directly to the model.
 
 ## Visible source regions (approximate pixel bounds)
@@ -34,11 +35,11 @@ The current `knight.geo.json` is 128 x 128 and uses these UV origins:
 
 ## Required next operation
 
-1. Produce a clean 128 x 128 production atlas by extracting and repacking the source artwork. Preserve transparent pixels around the mask, horns, and Nail.
+1. Produce a clean 1024 x 1024 production atlas by extracting and repacking the source artwork. Preserve transparent pixels around the mask, horns, and Nail. The 1024 x 1024 source sheet is a reference, not the finished atlas.
 2. Keep face, horns, body, arms, legs, cloak layers, and Nail in separate atlas regions so the existing cuboids can be mapped without sampling labels or preview art.
 3. Update geometry UV origins only after the clean atlas has been generated and visually inspected.
-4. Update `KnightGeoModel.java` to reference the new texture only after the UV atlas and geometry are ready.
+4. Update `texture_width` and `texture_height` in `knight.geo.json` to 1024, and update `KnightGeoModel.java` to reference the new texture only after the atlas and all remapped UVs are ready.
 
 ## Safety / correctness guard
 
-Do not simply change `texture_width` and `texture_height` to 1024 or multiply existing UVs by 8. The current UV layout does not correspond to the source image's layout, and doing so samples unrelated previews and labels.
+Do not simply change `texture_width` and `texture_height` to 1024 or multiply existing UVs by 8 before producing and validating the repacked atlas. The current UV layout does not correspond to the source image's layout, and doing so samples unrelated previews and labels.
