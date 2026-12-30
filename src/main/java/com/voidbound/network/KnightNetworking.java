@@ -103,6 +103,9 @@ public final class KnightNetworking {
         if (changedPlayer != null) {
             changedPlayer.refreshDimensions();
             if (active) {
+                // Cancel any item already being used (including an offhand shield/food)
+                // before the transformed input rules take over.
+                changedPlayer.stopUsingItem();
                 // End an Elytra glide immediately when the Knight form activates.
                 changedPlayer.stopFallFlying();
             } else {
