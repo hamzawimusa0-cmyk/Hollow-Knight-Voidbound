@@ -2,6 +2,7 @@ package com.voidbound.client.model;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.Entity;
+import com.voidbound.client.KnightClientState;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimationController;
@@ -24,6 +25,7 @@ public final class KnightAnimatable implements GeoAnimatable {
     private int transitionTick;
     private float airborneFallDistance;
     private boolean wasOnGround = true;
+    private int lastLandingSequence;
     private float headYawRadians;
     private float headPitchRadians;
 
@@ -45,6 +47,15 @@ public final class KnightAnimatable implements GeoAnimatable {
             return;
 
         this.lastUpdatedTick = player.tickCount;
+        int landingSequence = KnightClientState.landingSequence(player.getUUID());
+        if (landingSequence != this.lastLandingSequence) {
+            this.lastLandingSequence = landingSequence;
+            this.currentAnimation = LAND;
+            this.transitionTick = player.tickCount;
+            this.airborneFallDistance = 0.0F;
+            this.wasOnGround = player.onGround();
+            return;
+        }
         boolean onGround = player.onGround();
         boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
 
