@@ -240,3 +240,31 @@ The side-return cuboids belong to the same tier bones as the rear panels. They t
 - Next validation should sample the actual hierarchy at keyframes and between keyframes, using the production atlas, and inspect front, side, and rear views. If a seam or collision appears, adjust the affected tier geometry/pivots or its local motion as one coordinated change.
 
 Status: source-level hierarchy and animation audit only. No textured 3D preview or in-game animation test has been performed.
+
+## Cloak motion keyframe range audit — 2026-12-30
+
+The animation JSON was re-opened and the local rotation keys for the three nested cloak bones were compared. This is still a source-level audit; it does not reveal a rendered gap or clipping event.
+
+### Walk and run ranges
+
+| Clip | Bone | X rotation range | Z rotation range |
+|---|---|---:|---:|
+| walk | upper | -4.2°..+3.0° | 0° |
+| walk | mid | -1.89°..+1.35° | -2°..+2° |
+| walk | lower | -0.91°..+0.65° | -2.8°..+2.8° |
+| run | upper | -9.0°..+6.6° | 0° |
+| run | mid | -4.05°..+2.97° | -3.2°..+3.2° |
+| run | lower | -1.95°..+1.43° | -4.2°..+4.2° |
+
+### Practical implication
+
+The run clip has larger local swing than walk, especially in the lower tier's Z channel. Since the lower tier inherits both parent transforms, its final orientation is not represented by its local key values alone. The side-return pieces are attached to these same bones, so run is the higher-priority clip for checking whether the side/rear join opens or the garment swings into the arms.
+
+### Current evidence boundary
+
+- No actual gap or intersection has been observed in a rendered frame; no renderer output was available.
+- The source data identifies run as the strongest current stress case among the inspected walk/run channels, but it does not prove that run is visually broken.
+- Do not change pivots or animation values based only on these ranges.
+- First inspect run at start, midpoint, end, and at least one interpolated time on front, side, and rear views; then inspect walk and jump/fall for confirmation.
+
+Status: numeric key-range comparison only. No geometry or animation values changed.
