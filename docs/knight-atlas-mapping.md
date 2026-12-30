@@ -21,6 +21,19 @@ Coordinates use the image's top-left as (0, 0). These are visual bounds, not yet
 | Body and limbs | x=0..700, y=768..960 | Dark body/limb artwork; segment into the model's body, arms, and legs. |
 | Nail | lower-right area | Nail reference is near a second Knight preview; exact crop bounds require pixel inspection. |
 
+## Visual inspection findings (source reviewed at 1024 x 1024)
+
+The source has now been visually inspected at native square proportions. It is a composed reference sheet, not a transparent sprite sheet:
+
+- The upper-left corner contains a small finished Knight preview. It is a reference only and must not be sampled into the atlas.
+- The horn pair is displayed separately across the upper middle, with the word "HORNS" beneath it.
+- The mask is a long horizontal face strip in the upper-middle band, with two dark eye openings. Nearby "LEFT" / "RIGHT" labels are not part of the artwork.
+- The cloak artwork forms a broad dark navy strip across the middle-lower band. It includes repeated panel-like folds and a central split; preserve the actual reference shapes rather than replacing them with generic cloth.
+- The lower band contains dark body/limb silhouettes and a separate pale Nail illustration toward the lower-right, plus labels and a second Knight preview. These must be excluded from the production atlas.
+- The sheet background is visibly textured and opaque-looking around the individual parts. Cropping rectangles alone will therefore carry unwanted background; each part needs careful pixel-level isolation/masking before repacking.
+
+This confirms the main technical blocker: extraction must preserve the exact silhouettes while removing the sheet background and typography. Do not publish a cropped-but-still-background-filled atlas as a finished texture.
+
 ## Existing geometry UV inventory
 
 The current `knight.geo.json` is 128 x 128 and uses these UV origins:
