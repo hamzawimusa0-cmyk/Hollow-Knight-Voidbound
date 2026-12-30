@@ -1,6 +1,6 @@
 # Knight model UV and animation audit
 
-Audit target: `work/knight-model-redesign` at commit `317128e4b7f3f578cadf0f48acf7e0833414b38e`.
+Audit target: `work/knight-model-redesign` at commit `5c1c31b997840620a72a1e72b603aeeda4aa34bd`.
 
 ## Geometry facts
 
@@ -49,8 +49,7 @@ The current animation resource defines seven clips:
 - `animation.voidbound.knight.land`
 - `animation.voidbound.knight.airborne`
 
-Correction to the earlier audit: a dedicated `land` clip is already present, so it should be inspected and reused for the requested heavy-landing/stun behavior rather than duplicated blindly. No dedicated attack or transformation clip appears in this animation resource. The existence of a clip alone does not prove that gameplay state transitions trigger it correctly; that still needs runtime verification.
-
+There is no dedicated attack or transformation clip yet. The LAND clip is one second long; the client animation controller selects it for a 20-tick recovery window after a tracked fall of at least seven blocks.
 
 ## Validation checklist before activating a new texture
 
@@ -63,17 +62,14 @@ Correction to the earlier audit: a dedicated `land` clip is already present, so 
 - [ ] Geometry UV bounds fit inside the declared atlas dimensions.
 - [ ] Client build succeeds and an in-game render is visually checked.
 
+## Landing-stun implementation audit
 
-## Landing-stun runtime audit
+The earlier note claiming that landing recovery was animation-only was stale. Inspection of the current branch confirms that both the server-side movement lock and timer are implemented:
 
-The current `KnightAnimatable.updateFrom` detects a landing by comparing the previous and current `onGround()` state, and plays `LAND` when the recorded fall distance reaches 7 blocks. It keeps the LAND animation selected for 6 player ticks (matching the 0.3-second clip at 20 TPS).
+- `KnightLandingMixin` intercepts `LivingEntity.causeFallDamage`. For an active Knight player, it cancels fall damage at every fall distance. At seven blocks or more, it starts the recovery timer on the server.
+- `KnightLandingState` stores a per-player 20-tick timer. Its `tick` method decrements and removes expired entries.
+- `KnightNetworking.register()` registers `KnightLandingState::tick` on `ServerTickEvents.START_SERVER_TICK`, so the timer is actually advanced each server tick.
+- During the recovery window, `KnightLandingMixin` intercepts `LivingEntity.travel`, zeroes horizontal velocity, preserves the vertical velocity value, and cancels normal travel processing.
+- `KnightAnimatable.updateFrom` independently detects the landing client-side and selects the one-second LAND clip for 20 ticks.
 
-However, this is animation-only at present:
-
-- No server-side landing-stun state or remaining-tick counter was found in the movement mixin or networking state.
-- No player movement/travel hook currently suppresses horizontal movement during the recovery window.
-- Therefore, the existing clip does not yet guarantee that the Knight remains briefly unable to move after a heavy landing.
-- The client animation tracker uses its own `wasOnGround` and `airborneFallDistance` fields. It is not authoritative and must not be used as the gameplay lock.
-
-Implementation direction for the next gameplay pass: detect the heavy landing on the server before vanilla resets the fall-distance value (a suitable landing/fall-damage callback is the place to verify), create a short per-player stun timer, synchronize only the visual state if needed, and enforce the movement lock server-side. Preserve vertical/normal physics and ensure the timer cannot retrigger every tick while grounded. Do not treat this audit note as an implemented mechanic.
-
+This is a code-path audit, not an in-game verification. Remaining runtime checks: confirm that the player is visibly held in place for the intended interval, that gravity/ground contact remains stable, and that movement resumes immediately when the timer expires. Also verify that the client and server agree on the landing threshold under multiplayer latency.
