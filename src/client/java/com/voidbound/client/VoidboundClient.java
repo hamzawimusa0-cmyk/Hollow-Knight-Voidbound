@@ -7,6 +7,7 @@ import com.voidbound.VoidboundItems;
 import com.voidbound.client.renderer.KnightRenderLayer;
 import com.voidbound.network.KnightFormRequestPayload;
 import com.voidbound.network.KnightFormStatePayload;
+import com.voidbound.network.KnightHeavyLandingPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -58,6 +59,15 @@ public final class VoidboundClient implements ClientModInitializer {
                         }
                     } catch (IllegalArgumentException exception) {
                         Voidbound.LOGGER.warn("Received an invalid player UUID for Knight form state.");
+                    }
+                }));
+
+        ClientPlayNetworking.registerGlobalReceiver(KnightHeavyLandingPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    try {
+                        KnightClientState.triggerHeavyLanding(UUID.fromString(payload.playerId()));
+                    } catch (IllegalArgumentException exception) {
+                        Voidbound.LOGGER.warn("Received an invalid player UUID for Knight heavy landing.");
                     }
                 }));
 
