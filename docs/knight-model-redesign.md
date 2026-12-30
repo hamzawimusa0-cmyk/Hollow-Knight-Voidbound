@@ -269,6 +269,40 @@ Files inspected:
 - `src/main/resources/assets/voidbound/animations/knight.animation.json` (blob `66d93afdb30407e74cd880dcaa3164337de96fee`)
 
 
+## Renderer transform and current bounds audit — 2026-12-30
+
+The current renderer source was re-read at
+`src/client/java/com/voidbound/client/renderer/KnightRenderLayer.java`
+(blob `72b3ecb325dfce12f4aeaae7414626331f9efeab`), and the current geometry
+was parsed again (blob `93618a6a6eaafced8960cefeaee795b29a168e74`).
+
+Verified source facts:
+
+- Raw cuboid bounds across all 52 cubes are X = -5.05..5.05, Y = -23.55..0,
+  and Z = -2.7..2.7, giving spans of 10.1 × 23.55 × 5.4 model units.
+- The render layer currently applies scale `(1.08, 0.85, 0.92)`.
+  At 16 model units per block, the corresponding scaled spans are approximately
+  0.68175 × 1.25016 × 0.3105 blocks.
+- The renderer's `preRender` applies two translations in sequence:
+  `(-0.5, -0.51, -0.5)`, then `(0.0, 1.71, 0.0)`.
+  These are the exact source calls; do not collapse them into a claimed
+  player-space offset without checking the full PoseStack transform order.
+- The render-layer comment says the scale matches the measured geometry to the
+  approved 0.68 × 1.25 block collision dimensions. The arithmetic supports
+  the X and Y span match, but this does not prove foot placement, camera
+  alignment, cloak wrap, or front/side/rear appearance.
+- The geometry declares a 128 × 128 texture and the model loader still points
+  to `textures/entity/knight.png`. The 1024 × 1024 reference sheet is not
+  currently wired into the renderer.
+
+Correction to older notes: the scale and translation values in the opening
+"Current verified model state" and earlier historical sections describe older
+renderer revisions. For the current source, use the exact values above.
+
+No renderer, geometry, texture, UV, collision, or gameplay source was changed
+by this audit. This is a source-coordinate calculation, not an in-game visual
+validation.
+
 ## Current UV bounds audit — 2026-12-30
 
 A follow-up structural check parsed every cuboid's UV origin and dimensions against the geometry's declared 128 × 128 atlas.
