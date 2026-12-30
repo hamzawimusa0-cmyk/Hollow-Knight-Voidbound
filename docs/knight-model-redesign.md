@@ -267,3 +267,20 @@ Important limitation:
 Files inspected:
 - `src/main/resources/assets/voidbound/geo/knight.geo.json` (blob `93618a6a6eaafced8960cefeaee795b29a168e74`)
 - `src/main/resources/assets/voidbound/animations/knight.animation.json` (blob `66d93afdb30407e74cd880dcaa3164337de96fee`)
+
+
+## Current UV bounds audit — 2026-12-30
+
+A follow-up structural check parsed every cuboid's UV origin and dimensions against the geometry's declared 128 × 128 atlas.
+
+Verified:
+- All 52 cuboids have UV origins and positive dimensions.
+- No generated face rectangle extends outside the declared 128 × 128 texture bounds.
+- Several UV regions are intentionally reused (notably the two horn assemblies), so a raw rectangle-overlap count is not a reliable defect signal. Overlap must be reviewed with the intended texture artwork and face orientation; this audit does not label those overlaps as errors.
+
+Implication for the approved 1024 × 1024 target:
+- The current model is internally bounded for its existing 128 × 128 atlas.
+- It is not yet mapped to the approved 1024 × 1024 reference artwork.
+- A future atlas migration must preserve deliberate mirrored/reused regions where appropriate and explicitly remap regions that need unique mask, horn, cloak, body, limb, and Nail artwork.
+
+No geometry, UV, or texture files were changed in this pass. This is a source-level bounds audit, not a rendered texture validation.
