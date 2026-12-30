@@ -72,7 +72,7 @@ The side-return pieces are positioned at the left and right X edges of each tier
 | Tier | Main panel X span | Main panel Y span | Side-return X ranges | Side-return Y span |
 |---|---:|---:|---:|---:|
 | Upper | -3.25..3.25 (four adjacent panels) | -14.0..-10.4 | -3.63..-3.05 and 3.05..3.63 | -13.5..-10.3 |
-| Middle | -4.30..4.30 (five adjacent panels) | -10.0..-5.7 | -4.60..-3.05 and 3.05..4.67 | -9.8..-5.9 |
+| Middle | -4.30..4.30 (five adjacent panels) | -10.0..-5.7 | -4.60..-3.05 and 3.05..3.67 | -9.8..-5.9 |
 | Lower | -4.75..4.75 (five adjacent panels) | -5.2..0.0 | -5.05..-3.05 and 3.05..3.73 | -5.0..-0.4 |
 
 Note: the side-return pieces are separate rectangular cuboids and the exact combined X extrema depend on their individual cube origins and sizes; use the raw cube list in `knight.geo.json` as the authoritative source rather than this compact summary.
