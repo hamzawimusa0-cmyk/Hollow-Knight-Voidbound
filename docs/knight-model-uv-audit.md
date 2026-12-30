@@ -190,3 +190,30 @@ The live GeoModel still points to `textures/entity/knight.png`, `geo/knight.geo.
 - Only then decide whether to retain tiled UVs, rotate/mirror their mapping, or create dedicated side-return UV islands.
 
 Status: production atlas visually inspected; renderer references verified; no 3D render or in-game runtime validation performed in this pass. No live geometry, texture, or renderer code changed.
+
+## Exact cloak side-return geometry audit (2026-12-30)
+
+Source rechecked directly on `work/knight-model-redesign`; geometry blob SHA:
+`93618a6a6eaafced8960cefeaee795b29a168e74`.
+
+The live geometry has 8 upper, 9 middle, and 9 lower cloak cuboids. The two added side-return cuboids in each tier have these bounds:
+
+| Tier | Left X | Right X | Y range | Z range | UV origin |
+|---|---:|---:|---:|---:|---|
+| Upper | -3.63..-3.05 | 3.05..3.63 | -13.5..-10.3 | -0.55..0.95 | (36,60) |
+| Middle | -3.67..-3.05 | 3.05..3.67 | -9.8..-5.9 | -0.55..0.95 | (36,76) |
+| Lower | -3.73..-3.05 | 3.05..3.73 | -5..-0.4 | -0.55..0.95 | (36,96) |
+
+### What the coordinates establish
+
+- The added strips do extend toward the front side of the body (negative Z), so they are not merely extra rear-facing panels.
+- Their rearward ends reach Z=0.95, while the main cloak panels begin at Z=0.9. The direct depth overlap is only 0.05 model pixels.
+- Existing narrow edge rails occupy Z=0.65..1.0 and overlap the side returns in depth. This may visually bridge the corner, but it does not prove a continuous, gap-free wrap after bone transforms.
+- The side-return X bands are narrow (0.58, 0.62, and 0.68 model pixels). The middle/lower main panels extend farther outward than the side-return bands, so the join is not a simple flush continuation of one flat panel.
+- The side returns reuse the same UV origin as the broad rear panels in each tier. Because their width/depth proportions differ, their projected UV face proportions differ too; this is a concrete stretching/repetition risk, not proof that the result is wrong.
+
+### Animation and preview limitation
+
+The three cloak bones are nested (`cloak_mid` under `cloak_upper`, `cloak_lower` under `cloak_mid`). Therefore the side-return strips inherit the parent tier motion as well as their own tier's motion. A static coordinate check cannot establish whether they stay joined during walk, jump, fall, and landing.
+
+A repository search for Blockbench project files / renderer preview assets did not find a `.bbmodel` or dedicated model-preview setup in the indexed repository. No 3D render or in-game screenshot was produced in this pass. Do not call the cloak finished until front, side, and rear views are checked in a renderer that supports the actual geometry hierarchy, cube UVs, production atlas, and animation transforms.
