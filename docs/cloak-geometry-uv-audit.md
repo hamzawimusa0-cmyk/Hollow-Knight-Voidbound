@@ -85,3 +85,37 @@ Note: the side-return pieces are separate rectangular cuboids and the exact comb
 - The current geometry proves that the cloak has side-depth pieces on both edges. It does **not** prove a seamless full wrap around the body, a continuous front silhouette, or freedom from gaps/intersections during animation.
 
 Status: source-coordinate inspection only. No geometry, texture, animation, or renderer file was changed in this audit pass. Front/side/rear renders under idle and run remain required.
+
+
+## Main cloak panel seam measurement — 2026-12-30
+
+Re-read the current geometry blob `93618a6a6eaafced8960cefeaee795b29a168e74`
+and measured the X intervals of the repeated front-facing main panels in each
+cloak segment.
+
+Measured local X intervals:
+
+- Upper: four panels, each 1.49 units wide; adjacent panels have 0.18-unit gaps.
+- Middle: five panels, each 1.56 units wide; adjacent panels have 0.20-unit gaps.
+- Lower: five panels, each 1.708 units wide; adjacent panels have 0.24-unit gaps.
+
+The narrow edge strips and side-return panels sit near the outer left/right
+edges; they do not bridge the repeated central gaps. At the current renderer
+X scale of 1.08, the gaps correspond to approximately 0.0122, 0.0135, and
+0.0162 blocks respectively (using 16 model units per block).
+
+Interpretation and limitation:
+
+- These are real coordinate gaps between the central cuboids, not UV overlap.
+- Their small size may make them visually negligible, or they may read as thin
+  seams depending on lighting, texture alpha, and viewing angle.
+- The side-return pieces provide geometry around the lateral edges and extend
+  toward negative Z, but source coordinates alone do not prove a continuous
+  wrap with no visible openings.
+- Do not close the gaps automatically: a small separation may be intentional
+  to avoid z-fighting or allow cloth-like articulation. Confirm with front,
+  side, and rear renders before changing cube origins or widths.
+
+No geometry, animation, texture, UV, renderer, or gameplay source was changed.
+This is a coordinate audit only, not a rendered visual verdict.
+
