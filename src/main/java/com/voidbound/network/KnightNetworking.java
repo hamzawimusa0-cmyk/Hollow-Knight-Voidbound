@@ -2,6 +2,7 @@ package com.voidbound.network;
 
 import com.voidbound.KnightFormState;
 import com.voidbound.KnightLandingState;
+import com.voidbound.network.KnightHeavyLandingPayload;
 import com.voidbound.VoidboundItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -34,6 +35,7 @@ public final class KnightNetworking {
 
         PayloadTypeRegistry.playC2S().register(KnightFormRequestPayload.TYPE, KnightFormRequestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(KnightFormStatePayload.TYPE, KnightFormStatePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(KnightHeavyLandingPayload.TYPE, KnightHeavyLandingPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(KnightFormRequestPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
