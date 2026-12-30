@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class KnightLandingState {
     public static final float HEAVY_LANDING_DISTANCE = 7.0F;
-    private static final int STUN_DURATION_TICKS = 8;
+    private static final int STUN_DURATION_TICKS = 20;
     private static final Map<UUID, Integer> STUNNED_PLAYERS = new ConcurrentHashMap<>();
 
     private KnightLandingState() {

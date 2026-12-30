@@ -51,7 +51,7 @@ public final class KnightNetworking {
         });
 
         // Tick recovery at the beginning of the next server tick, so the
-        // landing tick itself does not consume one of the eight recovery ticks.
+        // landing tick itself does not consume one of the twenty recovery ticks.
         ServerTickEvents.START_SERVER_TICK.register(KnightLandingState::tick);
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
