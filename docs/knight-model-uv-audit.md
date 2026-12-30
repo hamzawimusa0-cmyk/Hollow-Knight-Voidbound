@@ -39,7 +39,18 @@ The current geometry's full cube bounds are X=-5.05..5.05 and Y=-23.55..0 (10.1 
 
 ## Existing animation coverage observed
 
-The animation resource contains idle, walk, run, jump, and fall clips. The current audit does not establish that a dedicated attack, landing-stun, or transformation clip exists. Those should be checked and added as separate work after the model/texture pass, not assumed to be present.
+The current animation resource defines seven clips:
+
+- `animation.voidbound.knight.idle`
+- `animation.voidbound.knight.walk`
+- `animation.voidbound.knight.run`
+- `animation.voidbound.knight.jump`
+- `animation.voidbound.knight.fall`
+- `animation.voidbound.knight.land`
+- `animation.voidbound.knight.airborne`
+
+Correction to the earlier audit: a dedicated `land` clip is already present, so it should be inspected and reused for the requested heavy-landing/stun behavior rather than duplicated blindly. No dedicated attack or transformation clip appears in this animation resource. The existence of a clip alone does not prove that gameplay state transitions trigger it correctly; that still needs runtime verification.
+
 
 ## Validation checklist before activating a new texture
 
