@@ -38,3 +38,11 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
+
+      - name: Export exact Gemini reference image for atlas work
+        uses: actions/upload-artifact@v4
+        with:
+          name: knight-reference-source
+          path: src/main/resources/assets/voidbound/textures/entity/1798575007790.png
+          if-no-files-found: error
+          retention-days: 1
